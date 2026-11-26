@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root {
+  /* Core GTA 6 Sunset & Vice Palette */
+  --color-pink: #ff3d7f;
+  --color-orange: #ff9a3c;
+  --color-purple: #5b2a86;
+  --color-navy: #120a2a;
+  --color-navy-elevated: #1c113d;
+  --color-cream: #fff4e0;
+  --color-cream-muted: #f5e4c8;
+  --color-ink: #1a1025;
+  --color-ink-muted: #4b3b5c;
+  --color-cyan: #00e5ff;
+  --color-border-dark: #2e1d59;
+
+  /* Semantic Tokens */
+  --background: var(--color-navy);
+  --foreground: var(--color-cream);
+  --surface: var(--color-cream);
+  --surface-foreground: var(--color-ink);
+
+  /* Typography */
+  --font-display: var(--font-bebas-neue), Impact, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+
+  /* Shadows & Glows */
+  --shadow-neon-pink: 0 0 20px rgba(255, 61, 127, 0.45), 0 4px 14px rgba(18, 10, 42, 0.6);
+  --shadow-neon-orange: 0 0 20px rgba(255, 154, 60, 0.45), 0 4px 14px rgba(18, 10, 42, 0.6);
+  --shadow-card: 0 10px 30px rgba(18, 10, 42, 0.45);
+  --shadow-hard: 4px 4px 0px #120a2a;
+  --shadow-hard-pink: 4px 4px 0px #ff3d7f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+
+  --color-vice-pink: var(--color-pink);
+  --color-vice-orange: var(--color-orange);
+  --color-vice-purple: var(--color-purple);
+  --color-vice-navy: var(--color-navy);
+  --color-vice-navy-elevated: var(--color-navy-elevated);
+  --color-vice-cream: var(--color-cream);
+  --color-vice-cream-muted: var(--color-cream-muted);
+  --color-vice-ink: var(--color-ink);
+  --color-vice-ink-muted: var(--color-ink-muted);
+  --color-vice-cyan: var(--color-cyan);
+  --color-vice-border: var(--color-border-dark);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+
+  --shadow-neon-pink: var(--shadow-neon-pink);
+  --shadow-neon-orange: var(--shadow-neon-orange);
+  --shadow-card: var(--shadow-card);
+  --shadow-hard: var(--shadow-hard);
+  --shadow-hard-pink: var(--shadow-hard-pink);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Sunset gradient utility */
+.bg-sunset-gradient {
+  background: linear-gradient(135deg, var(--color-pink) 0%, var(--color-orange) 48%, var(--color-purple) 100%);
+}
+
+.bg-sunset-hero {
+  background: linear-gradient(160deg, var(--color-pink) 0%, var(--color-orange) 42%, var(--color-purple) 78%, var(--color-navy) 100%);
+}
+
+/* Phone-UI card tilt & hover */
+.vice-card {
+  border-width: 3px;
+  border-color: var(--color-navy);
+  box-shadow: var(--shadow-hard);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.vice-card:hover,
+.vice-card:focus-within {
+  box-shadow: var(--shadow-neon-pink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .vice-card {
+    transition: none;
+  }
+}
