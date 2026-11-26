@@ -58,7 +58,7 @@ export function Header() {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-md px-3 py-1.5 font-display text-lg tracking-wider text-vice-cream/90 uppercase transition-colors hover:bg-vice-navy-elevated hover:text-vice-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-cyan"
+              className="rounded-md px-3 py-1.5 font-menu text-sm font-semibold tracking-wider text-vice-cream/90 uppercase transition-colors hover:bg-vice-navy-elevated hover:text-vice-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-cyan"
             >
               {link.label}
             </Link>

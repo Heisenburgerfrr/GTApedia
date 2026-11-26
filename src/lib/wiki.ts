@@ -120,6 +120,13 @@ function encodeWikiTitle(title: string): string {
   return encodeURIComponent(title.trim().replace(/\s+/g, "_"));
 }
 
+/**
+ * Builds an internal GTApedia article route path for any Wikipedia title.
+ */
+export function getWikiHref(title: string): string {
+  return `/wiki/${encodeWikiTitle(title)}`;
+}
+
 function mapHttpError(status: number, context: string): WikiError {
   if (status === 404) {
     return {
@@ -236,11 +243,25 @@ export async function getArticleHtml(
 
   const url = `${getRestBaseUrl()}/page/html/${encodeWikiTitle(trimmed)}`;
   try {
-    const res = await fetch(url, {
-      headers: getDefaultHeaders("text/html; charset=utf-8"),
-      redirect: "follow",
-      next: { revalidate: REVALIDATE_ARTICLE_SECONDS },
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        headers: getDefaultHeaders("text/html; charset=utf-8"),
+        redirect: "follow",
+        next: { revalidate: REVALIDATE_ARTICLE_SECONDS },
+      });
+    } catch (cacheErr) {
+      // Next.js data cache rejects responses > 2MB (e.g. World War II); fall back to uncached fetch
+      if (cacheErr instanceof Error && cacheErr.message.includes("2MB")) {
+        res = await fetch(url, {
+          headers: getDefaultHeaders("text/html; charset=utf-8"),
+          redirect: "follow",
+          cache: "no-store",
+        });
+      } else {
+        throw cacheErr;
+      }
+    }
 
     if (!res.ok) {
       return { ok: false, error: mapHttpError(res.status, `article "${trimmed}"`) };

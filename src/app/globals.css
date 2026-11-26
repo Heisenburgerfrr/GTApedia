@@ -1,18 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  /* Core GTA 6 Sunset & Vice Palette */
-  --color-pink: #ff3d7f;
-  --color-orange: #ff9a3c;
-  --color-purple: #5b2a86;
-  --color-navy: #120a2a;
-  --color-navy-elevated: #1c113d;
+  /* Official GTA VI Inspired Sunset Palette */
+  --color-deep-violet: #3b146b;
+  --color-purple: #7b208f;
+  --color-magenta: #c9349b;
+  --color-pink: #f35a78;
+  --color-coral: #f87572;
+  --color-orange: #ff9b55;
+  --color-yellow: #ffb456;
+
+  /* Dark & Reading Surfaces */
+  --color-navy: #18072e;
+  --color-navy-elevated: #3b146b;
   --color-cream: #fff4e0;
-  --color-cream-muted: #f5e4c8;
-  --color-ink: #1a1025;
-  --color-ink-muted: #4b3b5c;
+  --color-cream-muted: #f7e6c8;
+  --color-ink: #18072e;
+  --color-ink-muted: #4b2d68;
   --color-cyan: #00e5ff;
-  --color-border-dark: #2e1d59;
+  --color-border-dark: #7b208f;
 
   /* Semantic Tokens */
   --background: var(--color-navy);
@@ -21,15 +27,18 @@
   --surface-foreground: var(--color-ink);
 
   /* Typography */
-  --font-display: var(--font-bebas-neue), Impact, sans-serif;
-  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-logo: var(--font-oswald), Impact, sans-serif;
+  --font-display: var(--font-oswald), Impact, sans-serif;
+  --font-menu: var(--font-inter), system-ui, sans-serif;
+  --font-script: var(--font-signpainter), cursive;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
 
   /* Shadows & Glows */
-  --shadow-neon-pink: 0 0 20px rgba(255, 61, 127, 0.45), 0 4px 14px rgba(18, 10, 42, 0.6);
-  --shadow-neon-orange: 0 0 20px rgba(255, 154, 60, 0.45), 0 4px 14px rgba(18, 10, 42, 0.6);
-  --shadow-card: 0 10px 30px rgba(18, 10, 42, 0.45);
-  --shadow-hard: 4px 4px 0px #120a2a;
-  --shadow-hard-pink: 4px 4px 0px #ff3d7f;
+  --shadow-neon-pink: 0 0 22px rgba(243, 90, 120, 0.5), 0 4px 14px rgba(24, 7, 46, 0.65);
+  --shadow-neon-orange: 0 0 22px rgba(255, 155, 85, 0.5), 0 4px 14px rgba(24, 7, 46, 0.65);
+  --shadow-card: 0 10px 30px rgba(24, 7, 46, 0.5);
+  --shadow-hard: 4px 4px 0px #18072e;
+  --shadow-hard-pink: 4px 4px 0px #f35a78;
 }
 
 @theme inline {
@@ -50,7 +59,10 @@
   --color-vice-cyan: var(--color-cyan);
   --color-vice-border: var(--color-border-dark);
 
+  --font-logo: var(--font-logo);
   --font-display: var(--font-display);
+  --font-menu: var(--font-menu);
+  --font-script: var(--font-script);
   --font-sans: var(--font-sans);
 
   --shadow-neon-pink: var(--shadow-neon-pink);
@@ -68,16 +80,33 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Sunset gradient utility */
 .bg-sunset-gradient {
-  background: linear-gradient(135deg, var(--color-pink) 0%, var(--color-orange) 48%, var(--color-purple) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-magenta) 0%,
+    var(--color-pink) 30%,
+    var(--color-coral) 55%,
+    var(--color-orange) 80%,
+    var(--color-yellow) 100%
+  );
 }
 
 .bg-sunset-hero {
-  background: linear-gradient(160deg, var(--color-pink) 0%, var(--color-orange) 42%, var(--color-purple) 78%, var(--color-navy) 100%);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 42%, rgba(24, 7, 46, 0.55) 0%, transparent 70%),
+    linear-gradient(
+      180deg,
+      var(--color-navy) 0%,
+      var(--color-deep-violet) 24%,
+      var(--color-purple) 48%,
+      var(--color-magenta) 68%,
+      var(--color-pink) 85%,
+      var(--color-orange) 100%
+    );
 }
 
 /* Phone-UI card tilt & hover */
@@ -100,4 +129,281 @@ body {
   .vice-card {
     transition: none;
   }
+}
+
+/* Wikipedia Article Reading Surface Styles */
+.wiki-prose p {
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+
+.wiki-prose h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 1rem;
+  padding: 0.45rem 0.9rem;
+  border-left: 5px solid var(--color-pink);
+  border-bottom: 2px solid var(--color-navy);
+  background: linear-gradient(90deg, rgba(255, 61, 127, 0.14), rgba(255, 154, 60, 0.08));
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-navy);
+  scroll-margin-top: 5.5rem;
+}
+
+.wiki-prose h3 {
+  margin-top: 1.6rem;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-purple);
+  scroll-margin-top: 5.5rem;
+}
+
+.wiki-prose h4 {
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--color-navy);
+}
+
+.wiki-prose a {
+  color: var(--color-purple);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-pink);
+  text-underline-offset: 2px;
+}
+
+.wiki-prose a:hover {
+  color: var(--color-pink);
+}
+
+.wiki-prose ul {
+  margin: 0.85em 0;
+  padding-left: 1.5rem;
+  list-style-type: disc;
+}
+
+.wiki-prose ol {
+  margin: 0.85em 0;
+  padding-left: 1.5rem;
+  list-style-type: decimal;
+}
+
+.wiki-prose li {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.wiki-prose blockquote {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--color-orange);
+  background-color: var(--color-cream-muted);
+  font-style: italic;
+  color: var(--color-ink);
+}
+
+.wiki-prose figure,
+.wiki-prose .thumb {
+  margin: 1.25rem 0;
+  padding: 0.6rem;
+  border: 2px solid var(--color-navy);
+  border-radius: 0.75rem;
+  background-color: var(--color-cream-muted);
+  max-width: 100%;
+}
+
+.wiki-prose figure img,
+.wiki-prose .thumb img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.4rem;
+}
+
+.wiki-prose figcaption,
+.wiki-prose .thumbcaption {
+  margin-top: 0.45rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+}
+
+.wiki-prose .gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.75rem;
+  padding-left: 0;
+  list-style: none;
+}
+
+.wiki-prose .gallerybox {
+  border: 2px solid var(--color-navy);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  background-color: var(--color-cream-muted);
+}
+
+.wiki-prose .gallerybox img {
+  width: 100%;
+  height: auto;
+}
+
+/* Custom Vice scrollbar for Mini-Map */
+.vice-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-pink) transparent;
+}
+
+/* Wide table safety wrapper */
+.wiki-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  border: 2px solid var(--color-navy);
+  border-radius: 0.75rem;
+  background-color: var(--color-cream);
+  box-shadow: var(--shadow-hard);
+}
+
+.wiki-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+.wiki-table-wrap caption {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 2px solid var(--color-navy);
+  background: linear-gradient(90deg, rgba(243, 90, 120, 0.16), rgba(255, 155, 85, 0.14));
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--color-navy);
+}
+
+.wiki-table-wrap th,
+.wiki-table-wrap td {
+  border: 1px solid rgba(24, 7, 46, 0.18);
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.wiki-table-wrap th {
+  background-color: var(--color-cream-muted);
+  color: var(--color-deep-violet);
+  font-weight: 700;
+}
+
+.wiki-table-wrap thead th,
+.wiki-table-wrap tbody tr:first-child th {
+  background-color: var(--color-deep-violet);
+  color: var(--color-cream);
+}
+
+.wiki-table-wrap thead th a,
+.wiki-table-wrap tbody tr:first-child th a {
+  color: var(--color-yellow);
+  text-decoration-color: var(--color-orange);
+}
+
+.wiki-table-wrap thead th a:hover,
+.wiki-table-wrap tbody tr:first-child th a:hover {
+  color: var(--color-cream);
+}
+
+.wiki-table-wrap tbody tr:nth-child(even) td {
+  background-color: var(--color-cream-muted);
+}
+
+.wiki-table-wrap tbody tr:hover td {
+  background-color: rgba(243, 90, 120, 0.09);
+}
+
+/* Infobox Stats Card */
+.wiki-infobox table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+.wiki-infobox .infobox-above,
+.wiki-infobox .infobox-title {
+  padding: 0.5rem 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--color-deep-violet);
+}
+
+.wiki-infobox .infobox-header {
+  background-color: rgba(59, 20, 107, 0.1);
+  font-weight: 700;
+  color: var(--color-deep-violet);
+  text-align: center;
+}
+
+.wiki-infobox th,
+.wiki-infobox td {
+  border-top: 1px solid rgba(24, 7, 46, 0.14);
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.wiki-infobox th {
+  width: 38%;
+  font-weight: 700;
+  color: var(--color-deep-violet);
+}
+
+.wiki-infobox tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.38);
+}
+
+.wiki-infobox ul,
+.wiki-infobox ol {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.wiki-infobox img {
+  max-width: 100%;
+  height: auto;
+  margin: 0.25rem auto;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(24, 7, 46, 0.2);
+}
+
+.wiki-infobox a {
+  color: var(--color-purple);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-pink);
+  text-underline-offset: 2px;
+}
+
+/* Math formula readability */
+.wiki-prose .mwe-math-element {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
 }

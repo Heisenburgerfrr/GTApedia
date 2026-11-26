@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 
@@ -7,27 +8,30 @@ interface LogoProps {
 }
 
 const sizeClasses: Record<NonNullable<LogoProps["size"]>, string> = {
-  sm: "text-2xl tracking-wider",
-  md: "text-3xl tracking-wider",
-  lg: "text-5xl sm:text-6xl tracking-wider",
+  sm: "h-9 w-auto",
+  md: "h-11 w-auto",
+  lg: "h-20 sm:h-28 w-auto",
 };
 
 /**
  * Single source of truth for the GTApedia brand mark.
- * Swap this component to render an image from /public/brand/ when available.
+ * Renders /public/brand/logo.png across all pages.
  */
 export function Logo({ className = "", size = "md" }: LogoProps) {
   return (
     <Link
       href="/"
-      className={`inline-flex items-center gap-2 font-display uppercase select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vice-cyan rounded-sm ${className}`}
+      className={`inline-flex items-center select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vice-cyan rounded-sm ${className}`}
       aria-label={`${siteConfig.name} home`}
     >
-      <span className="inline-flex items-center justify-center rounded-md border-2 border-vice-cream bg-sunset-gradient px-2.5 py-0.5 shadow-hard-pink">
-        <span className={`${sizeClasses[size]} leading-none text-vice-cream drop-shadow-sm`}>
-          {siteConfig.name}
-        </span>
-      </span>
+      <Image
+        src="/brand/logo.png"
+        alt={siteConfig.name}
+        width={420}
+        height={136}
+        priority
+        className={`${sizeClasses[size]} drop-shadow-[0_2px_12px_rgba(243,90,120,0.4)]`}
+      />
     </Link>
   );
 }

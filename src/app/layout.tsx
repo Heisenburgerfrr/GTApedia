@@ -1,20 +1,27 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, DM_Sans } from "next/font/google";
+import { Inter, Oswald } from "next/font/google";
+import localFont from "next/font/local";
 import { siteConfig } from "@/config/site";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
 
-const bebasNeue = Bebas_Neue({
-  weight: "400",
+const oswald = Oswald({
+  weight: ["500", "600", "700"],
   subsets: ["latin"],
-  variable: "--font-bebas-neue",
+  variable: "--font-oswald",
   display: "swap",
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const signPainter = localFont({
+  src: "../fonts/signpainter.ttf",
+  variable: "--font-signpainter",
   display: "swap",
 });
 
@@ -24,13 +31,18 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  openGraph: {
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.description,
+    images: [{ url: "/brand/hero-banner.png", alt: siteConfig.name }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={siteConfig.wikiLang}
-      className={`${bebasNeue.variable} ${dmSans.variable} h-full antialiased`}
+      className={`${oswald.variable} ${inter.variable} ${signPainter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-vice-navy text-vice-cream">
         <a
