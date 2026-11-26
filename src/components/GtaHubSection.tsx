@@ -49,31 +49,41 @@ export function GtaHubSection({ categories }: GtaHubSectionProps) {
             </div>
 
             <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory md:grid md:grid-cols-3 lg:grid-cols-4 md:overflow-visible md:pb-0">
-              {items.map((item, idx) => {
+              {items.map((item) => {
                 const displayTitle = item.summary?.title ?? item.title;
                 const desc =
                   item.subtitle ??
                   item.summary?.description ??
                   "Wikipedia article";
-                const tiltClass =
-                  idx % 2 === 0 ? "md:-rotate-1" : "md:rotate-1";
 
                 return (
                   <Link
                     key={item.title}
                     href={getWikiHref(displayTitle)}
-                    className={`vice-card group flex w-64 shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-vice-cream text-vice-ink transition-transform hover:rotate-0 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-cyan md:w-auto ${tiltClass}`}
+                    className="vice-card group flex w-64 shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-vice-cream text-vice-ink transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-cyan md:w-auto"
                   >
-                    <div className="relative h-36 w-full overflow-hidden border-b-2 border-vice-navy bg-vice-navy-elevated">
+                    <div className="relative h-48 w-full overflow-hidden border-b-2 border-vice-navy bg-vice-navy-elevated">
                       {item.summary?.thumbnail ? (
-                        <Image
-                          src={item.summary.thumbnail.source}
-                          alt={displayTitle}
-                          fill
-                          unoptimized
-                          sizes="(max-width: 768px) 256px, 300px"
-                          className="object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
+                        <>
+                          {/* Ambient blurred backdrop so vertical/portrait images have no black bars */}
+                          <Image
+                            src={item.summary.thumbnail.source}
+                            alt=""
+                            fill
+                            unoptimized
+                            aria-hidden="true"
+                            sizes="(max-width: 768px) 256px, 300px"
+                            className="scale-110 object-cover opacity-55 blur-xl"
+                          />
+                          <Image
+                            src={item.summary.thumbnail.source}
+                            alt={displayTitle}
+                            fill
+                            unoptimized
+                            sizes="(max-width: 768px) 256px, 300px"
+                            className="relative z-10 object-contain p-2 drop-shadow-[0_6px_16px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </>
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-sunset-gradient px-3 text-center">
                           <span className="font-display text-2xl tracking-wider text-vice-cream uppercase">

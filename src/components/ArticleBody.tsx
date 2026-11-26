@@ -24,6 +24,13 @@ export function ArticleBody({ leadHtml, sections }: ArticleBodyProps) {
     return initial;
   });
 
+  // Ensure each newly loaded article starts at the very top (unless a #hash is targeted)
+  useEffect(() => {
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, []);
+
   function handleWikiLinkClick(e: MouseEvent<HTMLDivElement>) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;

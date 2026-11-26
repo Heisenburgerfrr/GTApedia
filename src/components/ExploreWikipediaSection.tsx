@@ -37,12 +37,12 @@ export function ExploreWikipediaSection({
             </h2>
           </div>
 
-          <Link
+          <a
             href="/random"
-            className="inline-flex w-fit items-center gap-2 rounded-xl border-2 border-vice-cream bg-sunset-gradient px-4 py-2 font-display text-lg tracking-wider text-vice-cream uppercase shadow-hard transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-vice-cyan"
+            className="inline-flex w-fit items-center gap-2 rounded-xl border-2 border-vice-pink bg-vice-navy px-5 py-2.5 font-display text-lg tracking-wider text-vice-cream uppercase shadow-neon-pink transition-colors hover:bg-vice-pink focus-visible:outline-2 focus-visible:outline-vice-cyan"
           >
             Random Article &rarr;
-          </Link>
+          </a>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
@@ -57,14 +57,23 @@ export function ExploreWikipediaSection({
                 className="vice-card group flex flex-col overflow-hidden rounded-xl bg-vice-cream text-vice-ink transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-vice-cyan"
               >
                 {featured.tfa.thumbnail && (
-                  <div className="relative h-44 w-full overflow-hidden border-b-2 border-vice-navy bg-vice-navy">
+                  <div className="relative h-48 w-full overflow-hidden border-b-2 border-vice-navy bg-vice-navy">
+                    <Image
+                      src={featured.tfa.thumbnail.source}
+                      alt=""
+                      fill
+                      unoptimized
+                      aria-hidden="true"
+                      sizes="(max-width: 1024px) 100vw, 420px"
+                      className="scale-110 object-cover opacity-50 blur-xl"
+                    />
                     <Image
                       src={featured.tfa.thumbnail.source}
                       alt={featured.tfa.title}
                       fill
                       unoptimized
                       sizes="(max-width: 1024px) 100vw, 420px"
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="relative z-10 object-contain p-2 transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
                 )}

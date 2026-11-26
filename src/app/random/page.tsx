@@ -1,12 +1,11 @@
-import { redirect } from "next/navigation";
-import { getRandomSummary, getWikiHref } from "@/lib/wiki";
+import type { Metadata } from "next";
+import { RandomPicker } from "@/components/RandomPicker";
 
-export const instant = false;
+export const metadata: Metadata = {
+  title: "Random Article",
+  description: "Picking a random Wikipedia article in Vice City style.",
+};
 
-export default async function RandomArticlePage() {
-  const res = await getRandomSummary();
-  if (res.ok) {
-    redirect(getWikiHref(res.data.title));
-  }
-  redirect("/wiki/Grand_Theft_Auto_VI");
+export default function RandomArticlePage() {
+  return <RandomPicker />;
 }

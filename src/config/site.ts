@@ -5,6 +5,7 @@ export interface NavLink {
 
 export const siteConfig = {
   name: "GTApedia",
+  url: "https://gtapedia.us.ci",
   tagline: "Every article. Los Santos style.",
   description:
     "A GTA 6-inspired Wikipedia reader. Search and read any Wikipedia article live in Vice City & Los Santos style.",

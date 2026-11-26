@@ -1,0 +1,17 @@
+export const gtaLoadingTips: string[] = [
+  "Tip: Use the Mini-Map on the left to jump straight to any mission section.",
+  "Tip: Press Arrow Up and Arrow Down in the search bar to cycle live Wikipedia hits.",
+  "Tip: Any topic on Earth—from Quantum mechanics to Miami—can be opened here.",
+  "Tip: Collapse or expand all article sections with one click at the top of a dossier.",
+  "Tip: Hit Random in the top bar whenever you want Vice City to pick your next read.",
+  "Tip: Wide Wikipedia tables scroll cleanly inside their frame without breaking the page.",
+  "Tip: External links open in a new tab so you never lose your place in the city.",
+  "Tip: Every article summary and image links back to its original Wikipedia source.",
+  "Tip: Press Escape anytime to dismiss the search autocomplete dropdown.",
+  "Tip: Click any internal link inside an article to warp straight to that dossier.",
+  "Tip: Quick Stats cards summarize key dates, locations, and figures at a glance.",
+  "Tip: Long articles keep bottom reference lists collapsed by default for faster reading.",
+  "Tip: Disambiguation pages lay out every matching topic in a clean Did-You-Mean list.",
+  "Tip: Bookmark your favorite GTA Hub entries—they refresh automatically from Wikipedia.",
+  "Tip: Reading comfort comes first: cream paper and high-contrast ink keep long reads easy.",
+];

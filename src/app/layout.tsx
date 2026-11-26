@@ -26,6 +26,7 @@ const signPainter = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.name}`,
@@ -36,12 +37,19 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     images: [{ url: "/brand/hero-banner.png", alt: siteConfig.name }],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.description,
+    images: ["/brand/hero-banner.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={siteConfig.wikiLang}
+      data-scroll-behavior="smooth"
       className={`${oswald.variable} ${inter.variable} ${signPainter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-vice-navy text-vice-cream">

@@ -39,15 +39,25 @@ export function Footer() {
             {siteConfig.email}
           </a>
           <div className="mt-2 flex flex-wrap gap-4 text-xs text-vice-cream/70">
-            {siteConfig.navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="hover:text-vice-cream underline-offset-2 hover:underline"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {siteConfig.navLinks.map((link) =>
+              link.href === "/random" ? (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="hover:text-vice-cream underline-offset-2 hover:underline"
+                >
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="hover:text-vice-cream underline-offset-2 hover:underline"
+                >
+                  {link.label}
+                </Link>
+              )
+            )}
           </div>
         </div>
       </div>

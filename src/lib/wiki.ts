@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { siteConfig } from "@/config/site";
 
 export type WikiErrorCode =
@@ -172,14 +173,15 @@ function normalizePageType(rawType?: string): WikiPageType {
 }
 
 function mapRestSummary(raw: RawRestSummary, fallbackTitle = ""): WikiSummary {
-  const title = raw.title ?? fallbackTitle;
+  const rawTitle = raw.title ?? fallbackTitle;
+  const title = rawTitle.replace(/_/g, " ");
   const canonicalUrl =
     raw.content_urls?.desktop?.page ??
-    `https://${siteConfig.wikiLang}.wikipedia.org/wiki/${encodeWikiTitle(title)}`;
+    `https://${siteConfig.wikiLang}.wikipedia.org/wiki/${encodeWikiTitle(rawTitle)}`;
 
   return {
     title,
-    displayTitle: raw.displaytitle ?? title,
+    displayTitle: raw.displaytitle ? raw.displaytitle.replace(/_/g, " ") : title,
     description: raw.description ?? null,
     extract: raw.extract ?? "",
     thumbnail: raw.thumbnail ?? null,
@@ -191,9 +193,11 @@ function mapRestSummary(raw: RawRestSummary, fallbackTitle = ""): WikiSummary {
 
 /**
  * Fetches a Wikipedia article summary via the REST v1 summary endpoint.
- * Cached for 24 hours.
+ * Cached for 24 hours and deduplicated per-request via React cache().
  */
-export async function getSummary(title: string): Promise<WikiResult<WikiSummary>> {
+export const getSummary = cache(async function getSummary(
+  title: string
+): Promise<WikiResult<WikiSummary>> {
   const trimmed = title.trim();
   if (!trimmed) {
     return {
@@ -224,13 +228,102 @@ export async function getSummary(title: string): Promise<WikiResult<WikiSummary>
       },
     };
   }
+});
+
+interface RawBatchQueryResponse {
+  query?: {
+    normalized?: Array<{ from: string; to: string }>;
+    redirects?: Array<{ from: string; to: string }>;
+    pages?: Record<
+      string,
+      {
+        pageid?: number;
+        title?: string;
+        missing?: boolean;
+        description?: string;
+        thumbnail?: WikiThumbnail;
+      }
+    >;
+  };
+}
+
+/**
+ * Fetches lightweight summaries (title, description, thumbnail) for up to 50 titles
+ * per single Action API request—orders of magnitude faster than 50 individual REST calls.
+ */
+export async function getBatchSummaries(
+  titles: string[]
+): Promise<Record<string, WikiSummary>> {
+  const result: Record<string, WikiSummary> = {};
+  const chunkSize = 50;
+
+  for (let i = 0; i < titles.length; i += chunkSize) {
+    const chunk = titles.slice(i, i + chunkSize);
+    const params = new URLSearchParams({
+      action: "query",
+      titles: chunk.join("|"),
+      prop: "pageimages|description",
+      piprop: "thumbnail",
+      pilicense: "any",
+      pithumbsize: "400",
+      redirects: "1",
+      format: "json",
+      utf8: "1",
+    });
+
+    try {
+      const res = await fetch(`${getActionApiUrl()}?${params.toString()}`, {
+        headers: getDefaultHeaders("application/json"),
+        next: { revalidate: REVALIDATE_ARTICLE_SECONDS },
+      });
+      if (!res.ok) continue;
+
+      const json = (await res.json()) as RawBatchQueryResponse;
+      const normMap = new Map<string, string>();
+      for (const n of json.query?.normalized ?? []) {
+        normMap.set(n.from, n.to);
+      }
+      const redirMap = new Map<string, string>();
+      for (const r of json.query?.redirects ?? []) {
+        redirMap.set(r.from, r.to);
+      }
+
+      const byTitle = new Map<string, WikiSummary>();
+      for (const page of Object.values(json.query?.pages ?? {})) {
+        if (!page.title || page.missing) continue;
+        byTitle.set(page.title, {
+          title: page.title,
+          displayTitle: page.title,
+          description: page.description ?? null,
+          extract: "",
+          thumbnail: page.thumbnail ?? null,
+          originalImage: null,
+          canonicalUrl: `https://${siteConfig.wikiLang}.wikipedia.org/wiki/${encodeWikiTitle(page.title)}`,
+          pageType: "standard",
+        });
+      }
+
+      for (const requested of chunk) {
+        const normalized = normMap.get(requested) ?? requested;
+        const resolved = redirMap.get(normalized) ?? normalized;
+        const match = byTitle.get(resolved) ?? byTitle.get(normalized);
+        if (match) {
+          result[requested] = match;
+        }
+      }
+    } catch {
+      // Skip failed chunk gracefully
+    }
+  }
+
+  return result;
 }
 
 /**
  * Fetches full Parsoid HTML for a Wikipedia article, following redirects and resolving
- * the canonical title. Cached for 24 hours.
+ * the canonical title. Cached for 24 hours (with >2MB fallback) and deduplicated via cache().
  */
-export async function getArticleHtml(
+export const getArticleHtml = cache(async function getArticleHtml(
   title: string
 ): Promise<WikiResult<WikiArticleHtml>> {
   const trimmed = title.trim();
@@ -306,7 +399,7 @@ export async function getArticleHtml(
       },
     };
   }
-}
+});
 
 interface RawSearchApiResponse {
   continue?: {
@@ -550,7 +643,7 @@ export async function getFeatured(date: Date = new Date()): Promise<WikiFeatured
           extract: mapped.extract,
           thumbnail: mapped.thumbnail,
           views: item.views ?? 0,
-          rank: item.rank ?? idx + 1,
+          rank: idx + 1,
         };
       });
 

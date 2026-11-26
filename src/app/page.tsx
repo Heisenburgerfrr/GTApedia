@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import Image from "next/image";
 import { connection } from "next/server";
 import { siteConfig } from "@/config/site";
-import { gtaHubCategories } from "@/data/gta-hub";
-import { getFeatured, getSummary, type WikiSummary } from "@/lib/wiki";
+import { allGtaHubTitles, gtaHubCategories } from "@/data/gta-hub";
+import { getBatchSummaries, getFeatured, getSummary, type WikiSummary } from "@/lib/wiki";
 import { PalmSilhouettes } from "@/components/PalmSilhouettes";
 import { HeroSearch } from "@/components/HeroSearch";
 import { MotionSection } from "@/components/MotionSection";
@@ -21,22 +21,22 @@ async function fetchSummarySafe(title: string): Promise<WikiSummary | null> {
 
 async function HomepageFeed() {
   await connection();
-  const [spotlightSummary, featured, hydratedCategories] = await Promise.all([
+  const [spotlightSummary, featured, hubMap] = await Promise.all([
     fetchSummarySafe("Grand Theft Auto VI"),
     getFeatured(),
-    Promise.all(
-      gtaHubCategories.map(async (category): Promise<HydratedHubCategory> => {
-        const items = await Promise.all(
-          category.entries.map(async (entry) => ({
-            title: entry.title,
-            subtitle: entry.subtitle,
-            summary: await fetchSummarySafe(entry.title),
-          }))
-        );
-        return { category, items };
-      })
-    ),
+    getBatchSummaries(allGtaHubTitles),
   ]);
+
+  const hydratedCategories: HydratedHubCategory[] = gtaHubCategories.map(
+    (category) => ({
+      category,
+      items: category.entries.map((entry) => ({
+        title: entry.title,
+        subtitle: entry.subtitle,
+        summary: hubMap[entry.title] ?? null,
+      })),
+    })
+  );
 
   return (
     <>
@@ -88,7 +88,7 @@ export default function HomePage() {
             </p>
             <h1 className="mt-3 flex justify-center">
               <Image
-                src="/brand/logo-mono.png"
+                src="/brand/logo.png"
                 alt={siteConfig.name}
                 width={640}
                 height={208}
