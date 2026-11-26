@@ -21,7 +21,8 @@ export interface ArticleSection {
 }
 
 export interface CleanedArticle {
-  leadHtml: string;
+  leadFirstParaHtml: string;
+  leadRestHtml: string;
   sections: ArticleSection[];
   infoboxHtml: string | null;
   toc: TocItem[];
@@ -319,8 +320,25 @@ export function cleanArticleHtml(
     }
   });
 
+  // Ensure the first <p> in lead appears first, then split into firstPara + rest
+  const $lead = cheerio.load(`<div id="gtapedia-lead">${leadParts.join("\n")}</div>`);
+  const $leadRoot = $lead("#gtapedia-lead");
+  const $firstPara = $leadRoot.find("p").filter((_, el) => $lead(el).text().trim().length > 20).first();
+
+  let leadFirstParaHtml = "";
+  let leadRestHtml = "";
+
+  if ($firstPara.length > 0) {
+    leadFirstParaHtml = $lead.html($firstPara);
+    $firstPara.remove();
+    leadRestHtml = $leadRoot.html() ?? "";
+  } else {
+    leadFirstParaHtml = $leadRoot.html() ?? "";
+  }
+
   return {
-    leadHtml: leadParts.join("\n"),
+    leadFirstParaHtml,
+    leadRestHtml,
     sections,
     infoboxHtml,
     toc,

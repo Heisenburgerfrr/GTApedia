@@ -48,7 +48,7 @@ export function GtaHubSection({ categories }: GtaHubSectionProps) {
               <p className="text-sm text-vice-cream/70">{category.description}</p>
             </div>
 
-            <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory md:grid md:grid-cols-3 lg:grid-cols-4 md:overflow-visible md:pb-0">
+            <div className="vice-scrollbar flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 md:grid-cols-3 lg:grid-cols-4">
               {items.map((item) => {
                 const displayTitle = item.summary?.title ?? item.title;
                 const desc =
@@ -60,7 +60,7 @@ export function GtaHubSection({ categories }: GtaHubSectionProps) {
                   <Link
                     key={item.title}
                     href={getWikiHref(displayTitle)}
-                    className="vice-card group flex w-64 shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-vice-cream text-vice-ink transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-cyan md:w-auto"
+                    className="vice-card group flex w-[74vw] max-w-[270px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-vice-cream text-vice-ink hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-cyan sm:w-auto sm:max-w-none"
                   >
                     <div className="relative h-48 w-full overflow-hidden border-b-2 border-vice-navy bg-vice-navy-elevated">
                       {item.summary?.thumbnail ? (
@@ -81,7 +81,7 @@ export function GtaHubSection({ categories }: GtaHubSectionProps) {
                             fill
                             unoptimized
                             sizes="(max-width: 768px) 256px, 300px"
-                            className="relative z-10 object-contain p-2 drop-shadow-[0_6px_16px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:scale-105"
+                            className="relative z-10 object-contain p-2 drop-shadow-[0_6px_16px_rgba(0,0,0,0.65)] transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                           />
                         </>
                       ) : (
@@ -95,14 +95,14 @@ export function GtaHubSection({ categories }: GtaHubSectionProps) {
 
                     <div className="flex flex-1 flex-col justify-between p-4">
                       <div>
-                        <h4 className="font-display text-xl leading-tight tracking-wide text-vice-navy uppercase group-hover:text-vice-pink transition-colors line-clamp-2">
+                        <h4 className="font-display text-xl leading-tight tracking-wide text-vice-navy uppercase line-clamp-2">
                           {displayTitle}
                         </h4>
                         <p className="mt-1.5 text-xs leading-relaxed text-vice-ink-muted line-clamp-2">
                           {desc}
                         </p>
                       </div>
-                      <span className="mt-3 text-xs font-bold tracking-wider text-vice-purple uppercase">
+                      <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold tracking-wider text-vice-purple uppercase transition-transform duration-200 group-hover:translate-x-1">
                         Read Article &rarr;
                       </span>
                     </div>

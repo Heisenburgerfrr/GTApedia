@@ -5,16 +5,49 @@ import { useRouter } from "next/navigation";
 import type { ArticleSection } from "@/lib/wiki-cleaner";
 
 interface ArticleBodyProps {
-  leadHtml: string;
+  leadFirstParaHtml: string;
+  leadRestHtml: string;
   sections: ArticleSection[];
+  infoboxHtml?: string | null;
+}
+
+function QuickStatsBox({
+  html,
+  className,
+}: {
+  html: string;
+  className: string;
+}) {
+  return (
+    <aside
+      aria-label="Article quick stats"
+      className={`overflow-hidden rounded-2xl border-2 border-vice-navy bg-vice-cream-muted shadow-hard ${className}`}
+    >
+      <div className="flex items-center justify-between border-b-2 border-vice-navy bg-sunset-gradient px-4 py-2 font-display text-base tracking-wider text-vice-cream uppercase">
+        <span>Quick Stats</span>
+        <span className="text-[11px] font-sans font-bold tracking-normal opacity-90">
+          Dossier
+        </span>
+      </div>
+      <div
+        className="wiki-infobox overflow-x-auto p-3"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </aside>
+  );
 }
 
 /**
- * Renders the Wikipedia lead content (always visible) followed by collapsible
- * mission-banner sections like Wikipedia's accordion view, plus Expand/Collapse All.
- * Intercepts internal /wiki/ link clicks for instant SPA navigation without full-page reloads.
+ * Renders the Wikipedia lead content (always visible), Quick Stats infobox
+ * (floated right on md+ beside the lead, or stacked below the lead on mobile),
+ * and collapsible mission-banner sections.
  */
-export function ArticleBody({ leadHtml, sections }: ArticleBodyProps) {
+export function ArticleBody({
+  leadFirstParaHtml,
+  leadRestHtml,
+  sections,
+  infoboxHtml,
+}: ArticleBodyProps) {
   const router = useRouter();
   const [openMap, setOpenMap] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
@@ -78,14 +111,33 @@ export function ArticleBody({ leadHtml, sections }: ArticleBodyProps) {
     setOpenMap(next);
   }
 
-  const allOpen = sections.length > 0 && sections.every((s) => openMap[s.id]);
+  const anyOpen = sections.some((s) => openMap[s.id]);
 
   return (
     <div
       onClick={handleWikiLinkClick}
-      className="wiki-prose text-[17px] leading-[1.75] text-vice-ink sm:text-[18px]"
+      className="wiki-prose break-words text-[16.5px] leading-[1.75] text-vice-ink sm:text-[18px]"
     >
-      {leadHtml && <div dangerouslySetInnerHTML={{ __html: leadHtml }} />}
+      {/* Desktop/Tablet: floated right beside lead just like desktop Wikipedia */}
+      {infoboxHtml && (
+        <QuickStatsBox
+          html={infoboxHtml}
+          className="max-md:hidden md:float-right md:mb-5 md:ml-7 md:w-72 lg:w-80"
+        />
+      )}
+
+      {leadFirstParaHtml && (
+        <div dangerouslySetInnerHTML={{ __html: leadFirstParaHtml }} />
+      )}
+
+      {/* Mobile: Quick Stats shown right under the VERY FIRST paragraph just like Wikipedia */}
+      {infoboxHtml && (
+        <QuickStatsBox html={infoboxHtml} className="my-6 md:hidden" />
+      )}
+
+      {leadRestHtml && (
+        <div dangerouslySetInnerHTML={{ __html: leadRestHtml }} />
+      )}
 
       {sections.length > 0 && (
         <div className="mt-8 mb-4 flex items-center justify-between gap-3 border-b-2 border-vice-navy/15 pb-3">
@@ -94,10 +146,10 @@ export function ArticleBody({ leadHtml, sections }: ArticleBodyProps) {
           </span>
           <button
             type="button"
-            onClick={() => setAll(!allOpen)}
+            onClick={() => setAll(!anyOpen)}
             className="rounded-lg border-2 border-vice-navy bg-vice-cream-muted px-3 py-1 font-display text-sm tracking-wider text-vice-navy uppercase transition-colors hover:bg-vice-navy hover:text-vice-cream cursor-pointer"
           >
-            {allOpen ? "Collapse All" : "Expand All"}
+            {anyOpen ? "Collapse All" : "Expand All"}
           </button>
         </div>
       )}
@@ -113,9 +165,9 @@ export function ArticleBody({ leadHtml, sections }: ArticleBodyProps) {
                   onClick={() => toggleSection(sec.id)}
                   aria-expanded={isOpen}
                   aria-controls={`panel-${sec.id}`}
-                  className="flex w-full items-center justify-between gap-3 border-l-[5px] border-l-vice-pink border-b-2 border-b-vice-navy bg-gradient-to-r from-vice-pink/15 to-vice-orange/10 px-4 py-2 text-left font-display text-2xl leading-tight tracking-wide text-vice-navy uppercase transition-colors hover:from-vice-pink/25 hover:to-vice-orange/20 focus-visible:outline-2 focus-visible:outline-vice-cyan cursor-pointer sm:text-[1.65rem]"
+                  className="flex min-h-[48px] w-full items-center justify-between gap-3 border-l-[5px] border-l-vice-pink border-b-2 border-b-vice-navy bg-gradient-to-r from-vice-pink/15 to-vice-orange/10 px-3.5 py-2 text-left font-display text-xl leading-tight tracking-wide text-vice-navy uppercase transition-colors hover:from-vice-pink/25 hover:to-vice-orange/20 focus-visible:outline-2 focus-visible:outline-vice-cyan cursor-pointer sm:px-4 sm:text-[1.65rem]"
                 >
-                  <span>{sec.title}</span>
+                  <span className="min-w-0 break-words">{sec.title}</span>
                   <span
                     aria-hidden="true"
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-vice-navy bg-vice-cream font-sans text-lg font-bold text-vice-navy"

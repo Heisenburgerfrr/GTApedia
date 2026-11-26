@@ -16,6 +16,10 @@ export async function generateMetadata({
     description: query
       ? `Wikipedia search results for "${query}" on ${siteConfig.name}.`
       : `Search all of Wikipedia on ${siteConfig.name}.`,
+    robots: {
+      index: false,
+      follow: true,
+    },
   };
 }
 

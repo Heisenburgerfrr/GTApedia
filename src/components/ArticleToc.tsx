@@ -8,8 +8,8 @@ interface ArticleTocProps {
 }
 
 /**
- * GTA 6 Mini-Map style table of contents that sticks while scrolling and
- * highlights the active section with a neon waypoint indicator.
+ * GTA 6 Mini-Map style table of contents that sticks while scrolling on desktop
+ * and renders as a collapsible bar at the top on mobile/tablet.
  */
 export function ArticleToc({ items }: ArticleTocProps) {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "");

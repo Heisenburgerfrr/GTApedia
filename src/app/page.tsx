@@ -4,7 +4,6 @@ import { connection } from "next/server";
 import { siteConfig } from "@/config/site";
 import { allGtaHubTitles, gtaHubCategories } from "@/data/gta-hub";
 import { getBatchSummaries, getFeatured, getSummary, type WikiSummary } from "@/lib/wiki";
-import { PalmSilhouettes } from "@/components/PalmSilhouettes";
 import { HeroSearch } from "@/components/HeroSearch";
 import { MotionSection } from "@/components/MotionSection";
 import { GtaSpotlight } from "@/components/GtaSpotlight";
@@ -77,9 +76,22 @@ export default function HomePage() {
       {/* 1. Hero Section */}
       <section
         aria-label="Welcome"
-        className="relative overflow-hidden bg-sunset-hero px-4 py-14 text-center sm:px-6 sm:py-20"
+        className="relative z-20 bg-vice-navy px-4 py-14 text-center sm:px-6 sm:py-22"
       >
-        <PalmSilhouettes />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <Image
+            src="/brand/hero-bg-4k.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-left md:object-center brightness-[1.22] saturate-[1.12]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-vice-navy/20 via-transparent to-vice-navy/45" />
+        </div>
 
         <div className="relative z-10 mx-auto max-w-4xl">
           <MotionSection>

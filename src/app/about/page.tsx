@@ -5,6 +5,9 @@ import { siteConfig } from "@/config/site";
 export const metadata: Metadata = {
   title: "About",
   description: `About ${siteConfig.name} — ${siteConfig.tagline}`,
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 export default function AboutPage() {

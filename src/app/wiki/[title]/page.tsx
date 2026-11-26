@@ -12,8 +12,6 @@ import {
 import { cleanArticleHtml } from "@/lib/wiki-cleaner";
 import { ArticleToc } from "@/components/ArticleToc";
 import { ArticleBody } from "@/components/ArticleBody";
-import { WikiLinkWrapper } from "@/components/WikiLinkWrapper";
-import { PalmSilhouettes } from "@/components/PalmSilhouettes";
 
 function decodeParamTitle(raw: string): string {
   try {
@@ -38,19 +36,34 @@ export async function generateMetadata({
   }
 
   const summary = res.data;
+  const canonicalPath = getWikiHref(summary.title);
+  const metaDescription =
+    summary.description ??
+    (summary.extract ? summary.extract.slice(0, 160) : siteConfig.description);
   const ogImages = summary.thumbnail
     ? [{ url: summary.thumbnail.source, alt: summary.title }]
-    : undefined;
+    : [{ url: "/brand/hero-banner.png", alt: summary.title }];
 
   return {
     title: summary.title,
-    description:
-      summary.description ??
-      (summary.extract ? summary.extract.slice(0, 160) : siteConfig.description),
+    description: metaDescription,
+    keywords: [summary.title, siteConfig.name, "Wikipedia", "GTApedia"],
+    alternates: {
+      canonical: canonicalPath,
+    },
     openGraph: {
+      type: "article",
+      siteName: siteConfig.name,
+      url: `${siteConfig.url}${canonicalPath}`,
       title: `${summary.title} | ${siteConfig.name}`,
-      description: summary.description ?? siteConfig.description,
+      description: metaDescription,
       images: ogImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${summary.title} | ${siteConfig.name}`,
+      description: metaDescription,
+      images: ogImages.map((img) => img.url),
     },
   };
 }
@@ -161,8 +174,21 @@ async function ArticleContent({
   return (
     <article>
       {/* Hero Banner */}
-      <header className="relative overflow-hidden border-b-2 border-vice-purple/60 bg-sunset-hero px-4 py-7 sm:px-6 sm:py-9">
-        <PalmSilhouettes />
+      <header className="relative overflow-hidden border-b border-vice-border/60 bg-vice-navy px-4 py-7 sm:px-6 sm:py-9">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <Image
+            src="/brand/hero-bg-4k.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-left md:object-center brightness-[1.22] saturate-[1.12]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-vice-navy/35 via-vice-navy/25 to-vice-navy/70" />
+        </div>
         <div className="relative z-10 mx-auto flex max-w-[1520px] flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -181,7 +207,7 @@ async function ArticleContent({
               )}
             </div>
 
-            <h1 className="mt-1.5 font-display text-4xl font-bold leading-tight tracking-tight text-vice-cream drop-shadow-[0_4px_16px_rgba(24,7,46,0.7)] sm:text-5xl lg:text-6xl">
+            <h1 className="mt-1.5 break-words font-display text-3xl font-bold leading-tight tracking-tight text-vice-cream drop-shadow-[0_4px_16px_rgba(24,7,46,0.7)] sm:text-5xl lg:text-6xl">
               {displayTitle}
             </h1>
 
@@ -210,7 +236,7 @@ async function ArticleContent({
 
       {/* Main Content Grid — Wikipedia 2-column layout (Contents + Article) */}
       <div className="mx-auto max-w-[1520px] px-4 py-8 sm:px-6 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6">
-        {/* Left Rail: Sticky Mini-Map TOC */}
+        {/* Left Rail (Desktop) & Top Bar (Mobile): Sticky Mini-Map TOC */}
         <div className="min-w-0 lg:sticky lg:top-20">
           <ArticleToc items={cleaned.toc} />
         </div>
@@ -230,27 +256,11 @@ async function ArticleContent({
               </div>
             )}
 
-            {/* Infobox Stats Card — stacked on mobile, floated right inside article on md+ just like Wikipedia */}
-            {cleaned.infoboxHtml && (
-              <aside
-                aria-label="Article quick stats"
-                className="mb-6 overflow-hidden rounded-2xl border-2 border-vice-navy bg-vice-cream-muted shadow-hard md:float-right md:mb-5 md:ml-7 md:w-72 lg:w-80"
-              >
-                <div className="flex items-center justify-between border-b-2 border-vice-navy bg-sunset-gradient px-4 py-2 font-display text-base tracking-wider text-vice-cream uppercase">
-                  <span>Quick Stats</span>
-                  <span className="text-[11px] font-sans font-bold tracking-normal opacity-90">
-                    Dossier
-                  </span>
-                </div>
-                <WikiLinkWrapper className="wiki-infobox overflow-x-auto p-3">
-                  <div dangerouslySetInnerHTML={{ __html: cleaned.infoboxHtml }} />
-                </WikiLinkWrapper>
-              </aside>
-            )}
-
             <ArticleBody
-              leadHtml={cleaned.leadHtml}
+              leadFirstParaHtml={cleaned.leadFirstParaHtml}
+              leadRestHtml={cleaned.leadRestHtml}
               sections={cleaned.sections}
+              infoboxHtml={cleaned.infoboxHtml}
             />
 
             {/* Attribution Footer */}

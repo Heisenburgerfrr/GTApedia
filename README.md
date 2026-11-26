@@ -1,6 +1,6 @@
 # GTApedia
 
-> **Every article. Los Santos style.**
+> **Every article. Vice City style.**
 
 A GTA 6-inspired Wikipedia reader built with Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, and Cheerio. Any English Wikipedia article can be searched, opened, and read live in a Vice City & Leonida theme—no database required.
 

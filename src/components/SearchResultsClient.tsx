@@ -98,7 +98,7 @@ export function SearchResultsClient({
           <li key={item.pageid}>
             <Link
               href={getWikiHref(item.title)}
-              className="vice-card group block rounded-2xl bg-vice-cream p-5 text-vice-ink transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-vice-cyan"
+              className="vice-card group block rounded-2xl bg-vice-cream p-5 text-vice-ink transition-all duration-200 ease-out hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-vice-cyan"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-display text-2xl tracking-wide text-vice-navy uppercase group-hover:text-vice-pink transition-colors">

@@ -176,7 +176,7 @@ export function SearchAutocomplete({
         className={
           isHero
             ? "flex flex-col gap-2 rounded-2xl border-2 border-vice-cream/25 bg-vice-navy/90 p-2 shadow-card backdrop-blur-md sm:flex-row sm:items-center focus-within:border-vice-pink focus-within:shadow-neon-pink transition-all"
-            : "flex w-full overflow-hidden rounded-lg border-2 border-vice-border bg-vice-navy-elevated focus-within:border-vice-pink focus-within:shadow-neon-pink transition-shadow"
+            : "flex w-full overflow-hidden rounded-full border border-vice-border bg-vice-navy-elevated/85 focus-within:border-vice-pink focus-within:shadow-neon-pink transition-all"
         }
       >
         <label htmlFor={inputId} className="sr-only">
@@ -227,7 +227,7 @@ export function SearchAutocomplete({
           className={
             isHero
               ? "shrink-0 rounded-xl bg-sunset-gradient px-7 py-3 font-display text-2xl tracking-wider text-vice-cream uppercase shadow-neon-pink transition-transform hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-cyan cursor-pointer"
-              : "bg-sunset-gradient px-4 py-1.5 font-display text-base tracking-wider text-vice-cream uppercase hover:brightness-110 focus-visible:outline-2 focus-visible:outline-vice-cyan cursor-pointer"
+              : "rounded-r-full bg-vice-cream/10 px-4 py-1.5 font-menu text-xs font-semibold tracking-wider text-vice-cream uppercase transition-colors hover:bg-vice-pink hover:text-vice-navy focus-visible:outline-2 focus-visible:outline-vice-cyan cursor-pointer"
           }
         >
           {loading ? "..." : isHero ? "Search" : "Go"}

@@ -14,11 +14,11 @@ interface RawRandomResponse {
   };
 }
 
-const DELAY_MS = 5000;
+const DELAY_MS = 3000;
 
 /**
- * GTA-style 5-second loading & mission briefing screen that fetches 5 random
- * Wikipedia titles, picks one at random, and navigates after 5.0s.
+ * GTA-style 3-second loading & mission briefing screen that fetches 5 random
+ * Wikipedia titles, picks one at random, and navigates after 3.0s.
  */
 export function RandomPicker() {
   const router = useRouter();
