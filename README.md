@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GTApedia
 
-## Getting Started
+> **Every article. Los Santos style.**
 
-First, run the development server:
+A GTA 6-inspired Wikipedia reader built with Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, and Cheerio. Any English Wikipedia article can be searched, opened, and read live in a Vice City & Leonida theme—no database required.
+
+---
+
+## Features
+
+- **GTA & Rockstar Hub**: Homepage spotlight on *Grand Theft Auto VI* plus 52 curated GTA, character, city, and studio articles fetched live in batched Wikipedia API requests.
+- **Full Wikipedia Reader (`/wiki/[title]`)**:
+  - Server-side HTML cleaning with `cheerio` (strips edit links, navboxes, hatnotes, and conflicting inline styles).
+  - Sticky **Mini-Map** table of contents with scroll-spy highlighting.
+  - **Quick Stats** infobox dossier card.
+  - Collapsible mission-banner sections (main sections open, `References` / `External links` collapsed by default, plus **Expand All / Collapse All**).
+  - Horizontal scroll wrappers for wide tables, disambiguation support, redirects, and themed missing-article suggestions.
+- **Live Search & Autocomplete (`/search`)**:
+  - Keyboard-navigable (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`) debounced prefix suggestions with thumbnails in both the header and hero search bars.
+  - Full-text search results with highlighted snippets and **Load More** pagination.
+- **Vice City Intel Roulette (`/random`)**:
+  - 5-second GTA-style loading screen with rotating tips before opening a random Wikipedia article.
+- **Custom 404 & Loading Screens**:
+  - 5-star wanted-level `not-found` page and GTA loading screens.
+
+---
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router, Turbopack, Cache Components)
+- **Language**: TypeScript (strict mode)
+- **Styling**: Tailwind CSS v4
+- **Animations**: Framer Motion (respects `prefers-reduced-motion`)
+- **HTML Parsing**: Cheerio
+- **Data Source**: Wikipedia REST v1 API & MediaWiki Action API (`en.wikipedia.org`)
+- **Package Manager**: `pnpm`
+
+---
+
+## Getting Started (Local Development)
+
+Make sure you have **Node.js 20+** and **pnpm** installed.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# Install dependencies
+pnpm install
+
+# Start the development server
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Useful Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm dev      # Start Next.js dev server
+pnpm build    # Create optimized production build
+pnpm start    # Serve production build locally
+pnpm lint     # Run ESLint
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Customization
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Site name, tagline, email, language & disclaimer**: Edit [src/config/site.ts](src/config/site.ts). Changing values here updates metadata, header, footer, `User-Agent` headers, `robots.txt`, and `sitemap.xml`.
+- **Brand logo**: Replace `public/brand/logo.png` or edit [src/components/Logo.tsx](src/components/Logo.tsx).
+- **Theme colors & fonts**: Defined in [src/app/globals.css](src/app/globals.css) and [src/app/layout.tsx](src/app/layout.tsx).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Deploying to Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push this repository to GitHub.
+2. Import the repository in [Vercel](https://vercel.com/new).
+3. Vercel automatically detects Next.js and `pnpm` via `pnpm-lock.yaml`.
+4. Click **Deploy**.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Credits & Attribution
+
+- **Article & media content**: [Wikipedia](https://en.wikipedia.org/), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Every article page links to its original Wikipedia article, revision history, and Wikimedia Commons file credits.
+- **Disclaimer**: GTApedia is an unofficial fan project, not affiliated with Rockstar Games, Take-Two Interactive, or the Wikimedia Foundation.
+- **Contact & takedown requests**: `contact@gtapedia.us.ci`
