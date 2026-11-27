@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { allGtaHubTitles } from "@/data/gta-hub";
 import {
   getArticleHtml,
   getSummary,
@@ -12,6 +14,28 @@ import {
 import { cleanArticleHtml } from "@/lib/wiki-cleaner";
 import { ArticleToc } from "@/components/ArticleToc";
 import { ArticleBody } from "@/components/ArticleBody";
+import { ArticleSkeleton } from "@/components/ArticleSkeleton";
+import { ClientArticleReader } from "@/components/ClientArticleReader";
+
+const HUB_TITLE_SET = new Set(
+  allGtaHubTitles.map((t) => t.trim().replace(/\s+/g, " ").toLowerCase())
+);
+
+function isHubTitle(title: string): boolean {
+  return HUB_TITLE_SET.has(title.trim().replace(/_/g, " ").replace(/\s+/g, " ").toLowerCase());
+}
+
+/**
+ * Pre-renders all 52 GTA Hub articles at build time for instant CDN delivery
+ * and full Google indexing with zero runtime Vercel CPU.
+ */
+export function generateStaticParams() {
+  return allGtaHubTitles
+    .filter((title) => !title.includes(":"))
+    .map((title) => ({
+      title: title.replace(/\s+/g, "_"),
+    }));
+}
 
 function decodeParamTitle(raw: string): string {
   try {
@@ -26,6 +50,20 @@ export async function generateMetadata({
 }: PageProps<"/wiki/[title]">): Promise<Metadata> {
   const { title: rawTitle } = await params;
   const decodedTitle = decodeParamTitle(rawTitle);
+
+  // Only fetch server-side metadata for pre-rendered GTA Hub pages;
+  // non-hub pages load metadata & content directly in the browser (0 server CPU).
+  if (!isHubTitle(decodedTitle)) {
+    return {
+      title: decodedTitle,
+      description: `Read ${decodedTitle} on ${siteConfig.name} — ${siteConfig.tagline}`,
+      robots: {
+        index: false,
+        follow: true,
+      },
+    };
+  }
+
   const res = await getSummary(decodedTitle);
 
   if (!res.ok) {
@@ -125,6 +163,34 @@ async function MissingArticle({ requestedTitle }: { requestedTitle: string }) {
   );
 }
 
+async function getCachedArticleBundle(requestedTitle: string) {
+  "use cache";
+  cacheLife("days");
+
+  const [summaryRes, htmlRes] = await Promise.all([
+    getSummary(requestedTitle),
+    getArticleHtml(requestedTitle),
+  ]);
+
+  if (!htmlRes.ok) {
+    return { ok: false as const, error: htmlRes.error };
+  }
+
+  const summary = summaryRes.ok ? summaryRes.data : null;
+  const article = htmlRes.data;
+  const isDisambiguation = summary?.pageType === "disambiguation";
+  const cleaned = cleanArticleHtml(article.html, { isDisambiguation });
+
+  return {
+    ok: true as const,
+    summary,
+    canonicalTitle: article.canonicalTitle,
+    canonicalUrl: article.canonicalUrl,
+    isDisambiguation,
+    cleaned,
+  };
+}
+
 async function ArticleContent({
   params,
 }: {
@@ -132,13 +198,16 @@ async function ArticleContent({
 }) {
   const { title: rawTitle } = await params;
   const requestedTitle = decodeParamTitle(rawTitle);
-  const [summaryRes, htmlRes] = await Promise.all([
-    getSummary(requestedTitle),
-    getArticleHtml(requestedTitle),
-  ]);
 
-  if (!htmlRes.ok) {
-    if (htmlRes.error.code === "NOT_FOUND") {
+  // Non-hub Wikipedia articles fetch & render directly in the user's browser (0 Vercel CPU)
+  if (!isHubTitle(requestedTitle)) {
+    return <ClientArticleReader requestedTitle={requestedTitle} />;
+  }
+
+  const bundle = await getCachedArticleBundle(requestedTitle);
+
+  if (!bundle.ok) {
+    if (bundle.error.code === "NOT_FOUND") {
       return <MissingArticle requestedTitle={requestedTitle} />;
     }
     return (
@@ -148,7 +217,7 @@ async function ArticleContent({
             Signal Interrupted
           </h1>
           <p className="mt-3 text-base text-vice-ink-muted">
-            {htmlRes.error.message}
+            {bundle.error.message}
           </p>
           <Link
             href="/"
@@ -161,15 +230,11 @@ async function ArticleContent({
     );
   }
 
-  const summary = summaryRes.ok ? summaryRes.data : null;
-  const article = htmlRes.data;
-  const displayTitle = summary?.title ?? article.canonicalTitle;
-  const isDisambiguation = summary?.pageType === "disambiguation";
+  const { summary, canonicalTitle, canonicalUrl, isDisambiguation, cleaned } = bundle;
+  const displayTitle = summary?.title ?? canonicalTitle;
   const wasRedirected =
-    article.canonicalTitle.toLowerCase() !== requestedTitle.toLowerCase();
-
-  const cleaned = cleanArticleHtml(article.html, { isDisambiguation });
-  const historyUrl = `${article.canonicalUrl}?action=history`;
+    canonicalTitle.toLowerCase() !== requestedTitle.toLowerCase();
+  const historyUrl = `${canonicalUrl}?action=history`;
 
   return (
     <article>
@@ -270,7 +335,7 @@ async function ArticleContent({
               </p>
               <div className="mt-2 flex flex-wrap gap-4">
                 <a
-                  href={article.canonicalUrl}
+                  href={canonicalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-vice-purple underline decoration-vice-pink underline-offset-2 hover:text-vice-pink"
@@ -309,15 +374,6 @@ async function ArticleContent({
         </div>
       </div>
     </article>
-  );
-}
-
-function ArticleSkeleton() {
-  return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6">
-      <div className="h-44 animate-pulse rounded-2xl border-2 border-vice-border bg-vice-navy-elevated" />
-      <div className="h-96 animate-pulse rounded-2xl border-2 border-vice-border bg-vice-navy-elevated" />
-    </div>
   );
 }
 

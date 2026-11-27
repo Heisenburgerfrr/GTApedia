@@ -5,9 +5,22 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
+        userAgent: [
+          "GPTBot",
+          "CCBot",
+          "Bytespider",
+          "ClaudeBot",
+          "PerplexityBot",
+          "Amazonbot",
+          "AhrefsBot",
+          "SemrushBot",
+        ],
+        disallow: ["/"],
+      },
+      {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/"],
+        disallow: ["/api/", "/search", "/random"],
       },
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,

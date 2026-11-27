@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Image from "next/image";
-import { connection } from "next/server";
+import { cacheLife } from "next/cache";
 import { siteConfig } from "@/config/site";
 import { allGtaHubTitles, gtaHubCategories } from "@/data/gta-hub";
 import { getBatchSummaries, getFeatured, getSummary, type WikiSummary } from "@/lib/wiki";
@@ -18,8 +18,10 @@ async function fetchSummarySafe(title: string): Promise<WikiSummary | null> {
   return res.ok ? res.data : null;
 }
 
-async function HomepageFeed() {
-  await connection();
+async function getCachedHomepageData() {
+  "use cache";
+  cacheLife("hours");
+
   const [spotlightSummary, featured, hubMap] = await Promise.all([
     fetchSummarySafe("Grand Theft Auto VI"),
     getFeatured(),
@@ -36,6 +38,13 @@ async function HomepageFeed() {
       })),
     })
   );
+
+  return { spotlightSummary, featured, hydratedCategories };
+}
+
+async function HomepageFeed() {
+  const { spotlightSummary, featured, hydratedCategories } =
+    await getCachedHomepageData();
 
   return (
     <>

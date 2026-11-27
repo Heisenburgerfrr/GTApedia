@@ -1,10 +1,5 @@
-import { GtaLoadingScreen } from "@/components/GtaLoadingScreen";
+import { ArticleSkeleton } from "@/components/ArticleSkeleton";
 
 export default function WikiArticleLoading() {
-  return (
-    <GtaLoadingScreen
-      headline="Opening Article..."
-      subline="Pulling live data from Wikipedia"
-    />
-  );
+  return <ArticleSkeleton />;
 }
