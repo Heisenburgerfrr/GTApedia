@@ -248,7 +248,7 @@ export function ClientArticleReader({
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/"
-              className="rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-cream uppercase shadow-hard"
+              className="rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-navy uppercase shadow-hard"
             >
               Back to Home
             </Link>
@@ -274,7 +274,7 @@ export function ClientArticleReader({
           <p className="mt-3 text-base text-vice-ink-muted">{state.message}</p>
           <Link
             href="/"
-            className="mt-6 inline-block rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-cream uppercase shadow-hard"
+            className="mt-6 inline-block rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-navy uppercase shadow-hard"
           >
             Back to Home
           </Link>

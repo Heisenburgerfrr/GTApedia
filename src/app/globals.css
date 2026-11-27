@@ -1,20 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  /* Official GTA VI Inspired Sunset Palette */
+  /* Sunset accents and the palette sampled from the supplied references */
   --color-deep-violet: #3b146b;
   --color-purple: #7b208f;
   --color-magenta: #c9349b;
-  --color-pink: #f35a78;
+  --color-pink: #ffb2c6;
   --color-coral: #f87572;
   --color-orange: #ff9b55;
   --color-yellow: #ffb456;
 
-  /* Rockstar Official GTA VI Midnight Gradient & Reading Surfaces */
-  --color-navy: #121224;
-  --color-navy-top: #16162a;
-  --color-navy-bottom: #0f0f1f;
-  --color-navy-elevated: #1b1b32;
+  --color-navy: #131425;
+  --color-navy-top: #1a1a30;
+  --color-navy-top-right: #1f1f38;
+  --color-navy-bottom: #0d0e1c;
+  --color-navy-bottom-right: #101120;
+  --color-navy-elevated: #1f1f39;
+  --color-navy-elevated-top: #262745;
+  --color-lavender: #e5ddff;
+  --color-lavender-muted: #ccc2f5;
   --color-cream: #fff4e0;
   --color-cream-muted: #f7e6c8;
   --color-ink: #0f0f1f;
@@ -24,7 +28,7 @@
 
   /* Semantic Tokens */
   --background: var(--color-navy);
-  --foreground: var(--color-cream);
+  --foreground: var(--color-lavender);
   --surface: var(--color-cream);
   --surface-foreground: var(--color-ink);
 
@@ -53,7 +57,10 @@
   --color-vice-orange: var(--color-orange);
   --color-vice-purple: var(--color-purple);
   --color-vice-navy: var(--color-navy);
+  --color-vice-navy-top: var(--color-navy-top);
   --color-vice-navy-elevated: var(--color-navy-elevated);
+  --color-vice-lavender: var(--color-lavender);
+  --color-vice-lavender-muted: var(--color-lavender-muted);
   --color-vice-cream: var(--color-cream);
   --color-vice-cream-muted: var(--color-cream-muted);
   --color-vice-ink: var(--color-ink);
@@ -102,23 +109,253 @@ html {
 body {
   background-color: var(--color-navy-bottom);
   background-image: linear-gradient(
-    180deg,
-    var(--color-navy-top) 0%,
-    var(--color-navy) 45%,
-    var(--color-navy-bottom) 100%
+    to bottom in srgb,
+    var(--color-navy-top-right),
+    var(--color-navy-bottom-right)
   );
+  background-attachment: fixed;
   background-repeat: no-repeat;
   color: var(--foreground);
   font-family: var(--font-sans);
+  isolation: isolate;
   overflow-x: clip;
+}
+
+/* The reference background gets slightly brighter toward the right. */
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg in srgb, var(--color-navy-top), var(--color-navy-bottom));
+  mask-image: linear-gradient(to right, black, transparent);
+  pointer-events: none;
+  content: "";
+}
+
+.editorial-card {
+  background: linear-gradient(180deg in srgb, var(--color-navy-elevated-top), var(--color-navy-elevated));
+}
+
+.editorial-section {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.75rem);
+}
+
+.editorial-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.8rem);
+}
+
+.swipe-track {
+  scrollbar-width: none;
+}
+
+.swipe-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 47.999rem) {
+  .editorial-grid.swipe-track,
+  .spotlight-related.swipe-track {
+    --rail-inset: clamp(1rem, 4vw, 2.75rem);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82%, 23rem);
+    column-gap: .875rem;
+    margin-inline: calc(-1 * var(--rail-inset));
+    padding: .375rem var(--rail-inset) .75rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+    scroll-padding-inline: var(--rail-inset);
+  }
+
+  .swipe-track > .editorial-article,
+  .editorial-grid.swipe-track > * {
+    scroll-snap-align: start;
+  }
+
+  .editorial-grid.swipe-track:focus-visible,
+  .spotlight-related.swipe-track:focus-visible {
+    outline: 2px solid var(--color-pink);
+    outline-offset: -2px;
+  }
+}
+
+@media (min-width: 36rem) {
+  .editorial-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 68rem) {
+  .editorial-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+
+  .homepage-editorial {
+    width: min(100%, max(65rem, 78vw));
+    max-width: 94rem;
+  }
+
+  .hub-grid[data-expanded="false"] > :nth-child(n + 7) {
+    display: none;
+    opacity: 0;
+    transform: translateY(.5rem);
+  }
+
+  @starting-style {
+    .hub-grid[data-expanded="true"] > :nth-child(n + 7) {
+      opacity: 0;
+      transform: translateY(.5rem);
+    }
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 67.999rem) {
+  .hub-grid[data-expanded="false"] > :nth-child(n + 5) {
+    display: none;
+    opacity: 0;
+    transform: translateY(.5rem);
+  }
+
+  @starting-style {
+    .hub-grid[data-expanded="true"] > :nth-child(n + 5) {
+      opacity: 0;
+      transform: translateY(.5rem);
+    }
+  }
+}
+
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .hub-grid > a.editorial-article {
+    transition: opacity 220ms ease, transform 220ms ease, translate 220ms ease, display 220ms allow-discrete;
+  }
+}
+
+.editorial-article {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.editorial-article:focus-visible {
+  outline: 2px solid var(--color-pink);
+  outline-offset: 4px;
+}
+
+.editorial-artwork {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 10%, var(--color-navy-elevated-top), var(--color-navy));
+}
+
+.editorial-artwork-fallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  padding: 1rem;
+  container-type: inline-size;
+  background:
+    radial-gradient(ellipse at 84% 100%, color-mix(in srgb, var(--color-magenta) 36%, transparent), transparent 62%),
+    linear-gradient(138deg, var(--color-navy-bottom), var(--color-deep-violet));
+}
+
+.editorial-artwork-fallback span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  max-width: 95%;
+  color: var(--color-pink);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 11cqw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.search-suggestions {
+  background: linear-gradient(155deg, var(--color-navy-elevated-top), var(--color-navy-bottom));
+}
+
+.editorial-article-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(.5rem, 1.45vw, 1.5rem);
+  padding: clamp(1rem, 1.7vw, 2rem);
+  min-height: clamp(6rem, 8.5vw, 10.25rem);
+  overflow-wrap: anywhere;
+}
+
+.editorial-article-title {
+  color: var(--color-lavender);
+  font-size: clamp(1.075rem, .94rem + .37vw, 1.375rem);
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.23;
+}
+
+.editorial-article-subtitle {
+  color: var(--color-lavender-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: clamp(.875rem, .82rem + .2vw, 1.0625rem);
+  line-height: 1.45;
+}
+
+a.editorial-card {
+  transition: border-color 220ms ease, translate 220ms ease;
+}
+
+@media (hover: hover) {
+  a.editorial-card:hover {
+    border-color: color-mix(in srgb, var(--color-pink) 55%, transparent);
+    translate: 0 -3px;
+  }
+
+  .editorial-article:hover .editorial-article-title {
+    color: var(--color-pink);
+  }
+}
+
+@media (min-width: 48rem) {
+  .home-hero-art {
+    mask-image: linear-gradient(to right, transparent, black 32%);
+  }
+}
+
+.home-hero-shade {
+  background:
+    linear-gradient(to top, var(--color-navy-top), transparent 37%),
+    linear-gradient(90deg, var(--color-navy-top) 4%, color-mix(in srgb, var(--color-navy-top) 77%, transparent) 44%, transparent 100%);
 }
 
 /* Sunset gradient utility */
 .bg-sunset-gradient {
   background: linear-gradient(
     135deg,
-    var(--color-magenta) 0%,
-    var(--color-pink) 30%,
+    var(--color-pink) 0%,
     var(--color-coral) 55%,
     var(--color-orange) 80%,
     var(--color-yellow) 100%
@@ -160,6 +397,12 @@ body {
   }
   .vice-card {
     transition: none;
+  }
+  a.editorial-card {
+    transition: none;
+  }
+  a.editorial-card:hover {
+    translate: none;
   }
 }
 
@@ -214,7 +457,17 @@ body {
 }
 
 .wiki-prose a:hover {
-  color: var(--color-pink);
+  color: var(--color-deep-violet);
+}
+
+.wiki-prose [id] {
+  scroll-margin-top: 6rem;
+}
+
+.wiki-prose sup.reference,
+.wiki-prose sup.mw-ref {
+  margin-inline-start: 0.12em;
+  font-size: 0.7em;
 }
 
 .wiki-prose ul {

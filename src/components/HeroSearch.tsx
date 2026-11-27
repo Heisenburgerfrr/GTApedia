@@ -2,13 +2,14 @@
 
 import { SearchAutocomplete } from "@/components/SearchAutocomplete";
 
+/** Renders the primary homepage search field. */
 export function HeroSearch() {
   return (
-    <div className="mx-auto mt-8 w-full max-w-2xl">
+    <div className="mt-8 w-full max-w-xl">
       <SearchAutocomplete
         inputId="hero-search-input"
         variant="hero"
-        placeholder="Search any Wikipedia article — GTA VI, Tokyo, One Piece..."
+        placeholder="Search Wikipedia articles"
       />
     </div>
   );

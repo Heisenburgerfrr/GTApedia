@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import type { TocItem } from "@/lib/wiki-cleaner";
 
 interface ArticleTocProps {
   items: TocItem[];
+}
+
+function reopenCurrentSection(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.currentTarget.hash === window.location.hash) {
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
 }
 
 /**
@@ -49,7 +55,7 @@ export function ArticleToc({ items }: ArticleTocProps) {
     <>
       {/* Mobile collapsible mini-map */}
       <details className="mb-6 overflow-hidden rounded-2xl border-2 border-vice-purple bg-vice-navy-elevated/90 shadow-card lg:hidden">
-        <summary className="flex cursor-pointer items-center justify-between bg-sunset-gradient px-4 py-2.5 font-display text-lg tracking-wider text-vice-cream uppercase">
+        <summary className="flex cursor-pointer items-center justify-between bg-sunset-gradient px-4 py-2.5 font-display text-lg tracking-wider text-vice-navy uppercase">
           <span>Mini-Map &bull; {items.length} Sections</span>
           <span className="text-xs font-sans font-bold tracking-normal">Tap to open</span>
         </summary>
@@ -60,7 +66,9 @@ export function ArticleToc({ items }: ArticleTocProps) {
               return (
                 <li key={item.id} className={item.level === 3 ? "pl-4" : ""}>
                   <a
-                    href={`#${item.id}`}
+                    href={`#${encodeURIComponent(item.id)}`}
+                    onClick={reopenCurrentSection}
+                    aria-current={isActive ? "location" : undefined}
                     className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 transition-colors ${
                       isActive
                         ? "bg-vice-pink/25 font-semibold text-vice-cream"
@@ -88,7 +96,7 @@ export function ArticleToc({ items }: ArticleTocProps) {
         className="hidden lg:block overflow-hidden rounded-2xl border-2 border-vice-purple/80 bg-vice-navy/95 shadow-card backdrop-blur-md"
       >
         <div className="flex items-center justify-between bg-sunset-gradient px-4 py-2.5">
-          <span className="font-display text-lg tracking-wider text-vice-cream uppercase drop-shadow-sm">
+          <span className="font-display text-lg tracking-wider text-vice-navy uppercase">
             Mini-Map
           </span>
           <span className="rounded-md bg-vice-navy/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-vice-yellow">
@@ -106,12 +114,14 @@ export function ArticleToc({ items }: ArticleTocProps) {
               return (
                 <li key={item.id} className={item.level === 3 ? "pl-3" : ""}>
                   <a
-                    href={`#${item.id}`}
+                    href={`#${encodeURIComponent(item.id)}`}
+                    onClick={reopenCurrentSection}
+                    aria-current={isActive ? "location" : undefined}
                     className={`group flex items-center gap-2 rounded-lg px-2.5 py-2 leading-snug transition-all focus-visible:outline-2 focus-visible:outline-vice-cyan ${
                       item.level === 2 ? "text-sm font-medium" : "text-[13px]"
                     } ${
                       isActive
-                        ? "bg-vice-pink/25 font-semibold text-vice-cream shadow-[inset_3px_0_0_#f35a78]"
+                        ? "border-l-2 border-vice-pink bg-vice-pink/20 font-semibold text-vice-lavender"
                         : "text-vice-cream/75 hover:bg-vice-purple/30 hover:text-vice-yellow"
                     }`}
                   >
@@ -119,7 +129,7 @@ export function ArticleToc({ items }: ArticleTocProps) {
                       aria-hidden="true"
                       className={`h-1.5 w-1.5 shrink-0 rounded-full transition-transform ${
                         isActive
-                          ? "scale-125 bg-vice-pink shadow-[0_0_8px_#f35a78]"
+                        ? "scale-125 bg-vice-pink"
                           : "bg-vice-cream/30 group-hover:bg-vice-yellow"
                       }`}
                     />

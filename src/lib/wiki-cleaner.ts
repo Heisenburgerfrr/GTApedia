@@ -209,8 +209,6 @@ export function cleanArticleHtml(
         "noscript",
         ".mw-editsection",
         ".mw-editsection-like",
-        "sup.reference",
-        ".mw-cite-backlink",
         ".navbox",
         ".vertical-navbox",
         ".sistersitebox",
@@ -231,6 +229,13 @@ export function cleanArticleHtml(
   if (!options.isDisambiguation) {
     $body.find(".hatnote, .dablink").remove();
   }
+
+  // Parsoid can include the current article title in citation and return links.
+  $body.find("sup.reference a, sup.mw-ref a, .mw-cite-backlink a, a.mw-cite-backlink").each((_, el) => {
+    const href = $(el).attr("href");
+    const fragment = href?.match(/#cite_(?:note|ref)-.+$/)?.[0];
+    if (fragment) $(el).attr("href", fragment);
+  });
 
   $body.find("*").each((_, el) => {
     const $el = $(el);
@@ -276,18 +281,18 @@ export function cleanArticleHtml(
 
   // Build TOC and split top-level Parsoid <section> elements into lead + collapsible h2 sections
   const toc: TocItem[] = [];
-  const usedIds = new Set<string>();
+  const usedIds = new Set($body.find("[id]").map((_, el) => $(el).attr("id") ?? "").get());
   const sections: ArticleSection[] = [];
   const leadParts: string[] = [];
 
   $body.children().each((_, child) => {
     const $child = $(child);
-    const $h2 = $child.is("section") ? $child.find("h2").first() : $child.is("h2") ? $child : null;
+    const $h2 = $child.is("section") ? $child.find("h2").first() : null;
 
     if ($h2 && $h2.length > 0) {
       const title = $h2.text().replace(/\s+/g, " ").trim();
       if (!title) return;
-      const id = slugifyId(title, usedIds);
+      const id = $h2.attr("id") || $child.attr("id") || slugifyId(title, usedIds);
       toc.push({ id, text: title, level: 2 });
 
       // Remove the h2 from the inner section HTML since ArticleBody renders the interactive banner
@@ -298,12 +303,12 @@ export function cleanArticleHtml(
         const $h3 = $(h3El);
         const h3Text = $h3.text().replace(/\s+/g, " ").trim();
         if (!h3Text) return;
-        const h3Id = slugifyId(h3Text, usedIds);
+        const h3Id = $h3.attr("id") || slugifyId(h3Text, usedIds);
         $h3.attr("id", h3Id);
         toc.push({ id: h3Id, text: h3Text, level: 3 });
       });
 
-      const innerHtml = $child.is("section") ? $child.html() ?? "" : "";
+      const innerHtml = $child.html() ?? "";
       if (!innerHtml.trim()) return;
 
       const isAlwaysCollapsed = ALWAYS_COLLAPSED_TITLES.has(title.toLowerCase());

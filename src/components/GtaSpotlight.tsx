@@ -1,79 +1,73 @@
 import Image from "next/image";
 import Link from "next/link";
+import { EditorialArticleCard } from "@/components/EditorialArticleCard";
+import type { HydratedHubCategory } from "@/components/GtaHubSection";
 import { getWikiHref, type WikiSummary } from "@/lib/wiki";
 
 interface GtaSpotlightProps {
   summary: WikiSummary | null;
+  relatedArticles: HydratedHubCategory["items"];
 }
 
-export function GtaSpotlight({ summary }: GtaSpotlightProps) {
-  if (!summary) return null;
+/** Highlights GTA VI and the real-world places behind its setting. */
+export function GtaSpotlight({ summary, relatedArticles }: GtaSpotlightProps) {
+  const title = summary?.title ?? "Grand Theft Auto VI";
 
   return (
-    <section aria-labelledby="gta6-spotlight-heading" className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <div className="mb-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
-        <Image
-          src="/brand/vi-badge.png"
-          alt="VI"
-          width={40}
-          height={40}
-          className="h-8 w-8 object-contain drop-shadow-md sm:h-9 sm:w-9"
-        />
-        <span className="inline-block rounded-md bg-vice-pink px-2.5 py-0.5 font-display text-sm tracking-widest text-vice-cream uppercase">
-          Featured Intel
-        </span>
-        <h2
-          id="gta6-spotlight-heading"
-          className="font-display text-3xl tracking-wider text-vice-cream uppercase sm:text-4xl"
-        >
-          GTA 6 Spotlight
+    <section aria-labelledby="gta6-spotlight-heading" className="editorial-section homepage-editorial pt-12 pb-5 sm:pt-16">
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 sm:mb-7">
+        <h2 id="gta6-spotlight-heading" className="scroll-mt-24 text-2xl font-semibold tracking-tight text-vice-pink sm:text-4xl">
+          GTA VI Spotlight
         </h2>
+        <Link href="#gta-hub" className="inline-flex min-h-11 items-center text-sm font-semibold text-vice-lavender underline decoration-vice-pink/50 underline-offset-4 hover:text-vice-pink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-pink sm:text-base">
+          Browse the GTA Hub
+        </Link>
       </div>
-
       <Link
-        href={getWikiHref(summary.title)}
-        className="vice-card group block overflow-hidden rounded-2xl bg-vice-cream text-vice-ink hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vice-cyan"
+        href={getWikiHref(title)}
+        className="editorial-card group grid overflow-hidden rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vice-pink md:grid-cols-[1.2fr_1fr]"
       >
-        <div className="grid gap-6 md:grid-cols-12 md:items-center">
-          <div className="p-6 sm:p-8 md:col-span-7 lg:col-span-8">
-            <p className="font-display text-sm tracking-widest text-vice-purple uppercase">
-              {summary.description ?? "Upcoming Action-Adventure Game"}
-            </p>
-            <h3 className="mt-1 font-display text-4xl tracking-wide text-vice-navy uppercase sm:text-5xl">
-              {summary.title}
-            </h3>
-            <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-vice-ink-muted line-clamp-4 sm:text-lg">
-              {summary.extract}
-            </p>
-            <span className="mt-6 inline-flex items-center gap-2 rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-xl tracking-wider text-vice-cream uppercase shadow-hard">
-              Open Dossier &rarr;
-            </span>
-          </div>
-
-          {summary.thumbnail && (
-            <div className="relative h-60 w-full overflow-hidden border-t-3 border-vice-navy bg-vice-navy md:col-span-5 md:h-full md:min-h-[300px] md:border-t-0 md:border-l-3 lg:col-span-4">
-              <Image
-                src={summary.thumbnail.source}
-                alt=""
-                fill
-                unoptimized
-                aria-hidden="true"
-                sizes="(max-width: 768px) 100vw, 400px"
-                className="scale-110 object-cover opacity-50 blur-xl"
-              />
-              <Image
-                src={summary.thumbnail.source}
-                alt={summary.title}
-                fill
-                priority
-                unoptimized
-                sizes="(max-width: 768px) 100vw, 400px"
-                className="relative z-10 object-contain p-2 transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-              />
-            </div>
-          )}
+        <div className="relative grid aspect-video place-items-center overflow-hidden bg-vice-navy md:order-2 md:aspect-auto md:min-h-72">
+          <Image
+            src="/brand/hero-bg-4k.jpg"
+            alt=""
+            fill
+            sizes="(min-width: 120rem) 645px, (min-width: 48rem) 43vw, 92vw"
+            className="object-cover opacity-75"
+          />
+          <Image
+            src="/brand/vi-badge.png"
+            alt=""
+            width={224}
+            height={224}
+            sizes="(min-width: 48rem) 208px, 144px"
+            className="relative h-36 max-h-[80%] w-auto max-w-[70%] object-contain drop-shadow-xl sm:h-44 md:h-52"
+          />
+        </div>
+        <div className="flex min-w-0 flex-col items-start justify-center p-5 sm:p-8 md:order-1 lg:p-10">
+          <h3 className="text-3xl leading-tight font-semibold tracking-tight text-vice-lavender sm:text-4xl lg:text-5xl">
+            {title}
+          </h3>
+          <p className="mt-3 line-clamp-3 max-w-[54ch] text-sm leading-relaxed text-vice-lavender-muted sm:text-base">
+            {summary?.extract || "Explore the game, its setting, and its development on Wikipedia."}
+          </p>
+          <span className="mt-5 rounded-full bg-vice-pink px-4 py-2.5 text-sm font-semibold text-vice-navy transition-colors group-hover:bg-vice-lavender">
+            Read the article
+          </span>
         </div>
       </Link>
+      {relatedArticles.length > 0 && (
+        <div className="spotlight-related grid swipe-track mt-4 gap-4 sm:mt-6 md:grid-cols-2 md:gap-6" role="region" aria-label="Related Spotlight articles" tabIndex={0}>
+          {relatedArticles.map((item) => (
+            <EditorialArticleCard
+              key={item.title}
+              title={item.summary?.title ?? item.title}
+              subtitle={item.subtitle ?? item.summary?.description}
+              thumbnail={item.summary?.thumbnail}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

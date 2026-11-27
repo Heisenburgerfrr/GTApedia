@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { siteConfig } from "@/config/site";
 import { allGtaHubTitles, gtaHubCategories } from "@/data/gta-hub";
 import { getBatchSummaries, getFeatured, getSummary, type WikiSummary } from "@/lib/wiki";
 import { HeroSearch } from "@/components/HeroSearch";
@@ -45,11 +45,14 @@ async function getCachedHomepageData() {
 async function HomepageFeed() {
   const { spotlightSummary, featured, hydratedCategories } =
     await getCachedHomepageData();
+  const spotlightPlaces = hydratedCategories
+    .find(({ category }) => category.id === "gta-6")
+    ?.items.filter(({ title }) => title === "Miami" || title === "Everglades") ?? [];
 
   return (
     <>
       <MotionSection delay={0.06}>
-        <GtaSpotlight summary={spotlightSummary} />
+        <GtaSpotlight summary={spotlightSummary} relatedArticles={spotlightPlaces} />
       </MotionSection>
 
       <MotionSection delay={0.14}>
@@ -65,14 +68,18 @@ async function HomepageFeed() {
 
 function HomepageFeedSkeleton() {
   return (
-    <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6">
-      <div className="h-64 animate-pulse rounded-2xl border-2 border-vice-border bg-vice-navy-elevated" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
+    <div className="editorial-section homepage-editorial space-y-6 py-12 sm:py-16" aria-hidden="true">
+      <div className="h-8 w-56 max-w-full rounded bg-vice-navy-elevated motion-safe:animate-pulse" />
+      <div className="editorial-card h-72 rounded-2xl motion-safe:animate-pulse" />
+      <div className="spotlight-related grid swipe-track gap-4 md:grid-cols-2 md:gap-6">
+        {Array.from({ length: 2 }).map((_, i) => (
           <div
             key={i}
-            className="h-56 animate-pulse rounded-xl border-2 border-vice-border bg-vice-navy-elevated"
-          />
+            className="editorial-card overflow-hidden rounded-2xl motion-safe:animate-pulse"
+          >
+            <div className="aspect-video bg-vice-navy-elevated" />
+            <div className="editorial-article-copy" />
+          </div>
         ))}
       </div>
     </div>
@@ -82,48 +89,51 @@ function HomepageFeedSkeleton() {
 export default function HomePage() {
   return (
     <>
-      {/* 1. Hero Section */}
       <section
-        aria-label="Welcome"
-        className="relative z-20 bg-vice-navy px-4 py-14 text-center sm:px-6 sm:py-22"
+        aria-labelledby="home-heading"
+        className="relative z-20 border-b border-vice-lavender/10 bg-vice-navy-top"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <Image
-            src="/brand/hero-bg-4k.jpg"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-left md:object-center brightness-[1.22] saturate-[1.12]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-vice-navy/20 via-transparent to-vice-navy/45" />
+          <div className="home-hero-art absolute inset-y-0 right-0 w-full md:w-3/4">
+            <Image
+              src="/brand/hero-bg-4k.jpg"
+              alt=""
+              fill
+              fetchPriority="high"
+              sizes="(min-width: 768px) 75vw, 100vw"
+              className="object-cover object-[62%_center] opacity-60 md:opacity-90"
+            />
+          </div>
+          <div className="home-hero-shade absolute inset-0" />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-4xl">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-23 lg:px-12 lg:py-26">
           <MotionSection>
-            <p className="font-script text-2xl text-vice-yellow drop-shadow-[0_2px_10px_rgba(24,7,46,0.9)] sm:text-3xl">
-              Vice City &amp; Leonida Edition
+            <p className="mb-4 font-script text-3xl text-vice-pink sm:text-4xl">
+              Vice City &amp; Leonida
             </p>
-            <h1 className="mt-3 flex justify-center">
-              <Image
-                src="/brand/logo.png"
-                alt={siteConfig.name}
-                width={640}
-                height={208}
-                priority
-                className="h-24 w-auto drop-shadow-[0_12px_32px_rgba(24,7,46,0.85)] sm:h-32 md:h-36"
-              />
+            <h1 id="home-heading" className="max-w-4xl font-display text-[clamp(2.1rem,8.6vw,5.75rem)] leading-[1.02] font-bold tracking-tight text-vice-lavender uppercase">
+              Every article.
+              <span className="block text-vice-pink">Vice City style.</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-xl text-lg font-medium tracking-wide text-vice-cream drop-shadow-[0_2px_8px_rgba(24,7,46,0.8)] sm:text-2xl">
-              {siteConfig.tagline}
+            <p className="mt-6 max-w-md text-base leading-relaxed text-vice-lavender sm:text-lg">
+              Explore the world of GTA VI, or read any article from English Wikipedia.
             </p>
           </MotionSection>
 
           <MotionSection delay={0.08}>
             <HeroSearch />
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-vice-lavender">
+              <Link href="/#gta-hub" className="underline decoration-vice-pink/50 underline-offset-4 hover:text-vice-pink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vice-pink">
+                Browse the GTA Hub
+              </Link>
+              <a href="/random" className="underline decoration-vice-pink/50 underline-offset-4 hover:text-vice-pink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vice-pink">
+                Random article
+              </a>
+            </div>
           </MotionSection>
         </div>
       </section>

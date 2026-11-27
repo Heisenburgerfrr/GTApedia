@@ -126,7 +126,7 @@ export function RandomPicker() {
       <div className="vice-card relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border-3 border-vice-pink bg-vice-navy/95 text-vice-cream shadow-neon-pink backdrop-blur-xl">
         {/* Top Mission Header */}
         <div className="flex items-center justify-between border-b-2 border-vice-purple/60 bg-sunset-gradient px-5 py-3">
-          <span className="font-display text-lg tracking-widest text-vice-cream uppercase drop-shadow-sm">
+          <span className="font-display text-lg tracking-widest text-vice-navy uppercase">
             Vice City Intel Roulette
           </span>
           <span className="rounded-md bg-vice-navy/85 px-2.5 py-0.5 font-mono text-xs font-bold text-vice-yellow">
@@ -167,7 +167,7 @@ export function RandomPicker() {
             {targetTitle ? (
               <Link
                 href={getWikiHref(targetTitle)}
-                className="rounded-xl border-2 border-vice-cream bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-cream uppercase shadow-hard transition-transform hover:-translate-y-0.5"
+                className="rounded-xl border-2 border-vice-cream bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-navy uppercase shadow-hard transition-transform hover:-translate-y-0.5"
               >
                 Open Now &rarr;
               </Link>

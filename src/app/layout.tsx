@@ -83,7 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${oswald.variable} ${inter.variable} ${signPainter.variable} antialiased`}
     >
-      <body className="min-h-screen flex flex-col text-vice-cream">
+      <body className="min-h-screen flex flex-col text-vice-lavender">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

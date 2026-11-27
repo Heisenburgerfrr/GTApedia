@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { ArticleSection } from "@/lib/wiki-cleaner";
 
@@ -23,11 +23,8 @@ function QuickStatsBox({
       aria-label="Article quick stats"
       className={`overflow-hidden rounded-2xl border-2 border-vice-navy bg-vice-cream-muted shadow-hard ${className}`}
     >
-      <div className="flex items-center justify-between border-b-2 border-vice-navy bg-sunset-gradient px-4 py-2 font-display text-base tracking-wider text-vice-cream uppercase">
-        <span>Quick Stats</span>
-        <span className="text-[11px] font-sans font-bold tracking-normal opacity-90">
-          Dossier
-        </span>
+      <div className="border-b border-vice-navy/15 bg-sunset-gradient px-4 py-2.5 text-sm font-bold text-vice-navy">
+        Quick Stats
       </div>
       <div
         className="wiki-infobox overflow-x-auto p-3"
@@ -49,6 +46,8 @@ export function ArticleBody({
   infoboxHtml,
 }: ArticleBodyProps) {
   const router = useRouter();
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const pendingAnchor = useRef<HTMLElement | null>(null);
   const [openMap, setOpenMap] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     for (const sec of sections) {
@@ -72,6 +71,9 @@ export function ArticleBody({
     if (!target) return;
     const href = target.getAttribute("href");
     if (!href) return;
+    if (href.startsWith("#") && target.hash === window.location.hash) {
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    }
     if (href.startsWith("/wiki/")) {
       e.preventDefault();
       router.push(href);
@@ -81,23 +83,40 @@ export function ArticleBody({
   // Automatically expand a section when navigated to via hash (e.g. from Mini-Map TOC)
   useEffect(() => {
     function openFromHash() {
-      const hash = window.location.hash.replace(/^#/, "");
-      if (!hash) return;
-      const targetSection = sections.find(
-        (s) => s.id === hash || s.html.includes(`id="${hash}"`)
-      );
-      if (targetSection) {
-        setOpenMap((prev) => ({ ...prev, [targetSection.id]: true }));
-        requestAnimationFrame(() => {
-          document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
-        });
+      pendingAnchor.current = null;
+      const fragment = window.location.hash.slice(1);
+      if (!fragment) return;
+      let id = fragment;
+      try {
+        id = decodeURIComponent(fragment);
+      } catch {
+        // Keep the literal fragment when percent encoding is malformed.
       }
+      const targets = bodyRef.current?.querySelectorAll<HTMLElement>(`#${CSS.escape(id)}`);
+      const target = targets && Array.from(targets).find((element) =>
+        element.getClientRects().length > 0 || element.closest("[data-article-section]")
+      );
+      if (!target) return;
+      const section = target.closest<HTMLElement>("[data-article-section]");
+      if (!section) {
+        target.scrollIntoView();
+        return;
+      }
+      pendingAnchor.current = target;
+      setOpenMap((prev) => ({ ...prev, [section.id]: true }));
     }
 
     openFromHash();
     window.addEventListener("hashchange", openFromHash);
     return () => window.removeEventListener("hashchange", openFromHash);
-  }, [sections]);
+  }, []);
+
+  useEffect(() => {
+    const target = pendingAnchor.current;
+    if (!target || target.closest("[hidden]")) return;
+    target.scrollIntoView();
+    pendingAnchor.current = null;
+  }, [openMap]);
 
   function toggleSection(id: string) {
     setOpenMap((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -115,6 +134,7 @@ export function ArticleBody({
 
   return (
     <div
+      ref={bodyRef}
       onClick={handleWikiLinkClick}
       className="wiki-prose break-words text-[16.5px] leading-[1.75] text-vice-ink sm:text-[18px]"
     >
@@ -158,7 +178,7 @@ export function ArticleBody({
         {sections.map((sec) => {
           const isOpen = Boolean(openMap[sec.id]);
           return (
-            <section key={sec.id} id={sec.id} className="scroll-mt-24">
+            <section key={sec.id} id={sec.id} data-article-section className="scroll-mt-24">
               <h2 className="!my-0 !p-0 !border-0 !bg-transparent overflow-hidden">
                 <button
                   type="button"
@@ -177,13 +197,12 @@ export function ArticleBody({
                 </button>
               </h2>
 
-              {isOpen && (
-                <div
-                  id={`panel-${sec.id}`}
-                  className="pt-3"
-                  dangerouslySetInnerHTML={{ __html: sec.html }}
-                />
-              )}
+              <div
+                id={`panel-${sec.id}`}
+                hidden={!isOpen}
+                className="pt-3"
+                dangerouslySetInnerHTML={{ __html: sec.html }}
+              />
             </section>
           );
         })}

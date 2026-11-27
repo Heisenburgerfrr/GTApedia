@@ -33,11 +33,12 @@ interface RawDirectPrefixResponse {
 interface SearchAutocompleteProps {
   inputId: string;
   placeholder?: string;
-  variant?: "header" | "hero";
+  variant?: "header" | "hero" | "panel";
   onNavigate?: () => void;
   className?: string;
 }
 
+/** Offers live Wikipedia suggestions and submits full-text searches. */
 export function SearchAutocomplete({
   inputId,
   placeholder = "Search any Wikipedia article...",
@@ -48,42 +49,44 @@ export function SearchAutocomplete({
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<WikiPrefixSuggestion[]>([]);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
+  const latestQuery = useRef("");
+  const showSuggestions = useRef(false);
   const listboxId = useId();
+  const searchTerm = query.trim();
 
   useEffect(() => {
-    function handleOutside(e: MouseEvent) {
+    function handleOutside(e: PointerEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        showSuggestions.current = false;
         setOpen(false);
+        setActiveIndex(-1);
       }
     }
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
   }, []);
 
   useEffect(() => {
-    const trimmed = query.trim();
-    if (trimmed.length < 2) {
+    if (searchTerm.length < 2) {
       return;
     }
 
-    const cacheKey = trimmed.toLowerCase();
+    const cacheKey = searchTerm.toLowerCase();
     if (suggestCache.has(cacheKey)) {
       return;
     }
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      setLoading(true);
       try {
         const params = new URLSearchParams({
           action: "query",
           generator: "prefixsearch",
-          gpssearch: trimmed,
+          gpssearch: searchTerm,
           gpslimit: "8",
           prop: "pageimages|description",
           piprop: "thumbnail",
@@ -98,6 +101,7 @@ export function SearchAutocomplete({
         );
         if (!res.ok) return;
         const data = (await res.json()) as RawDirectPrefixResponse;
+        if (controller.signal.aborted || latestQuery.current !== searchTerm) return;
         const items: WikiPrefixSuggestion[] = Object.values(data.query?.pages ?? {})
           .sort((a, b) => (a.index ?? 999) - (b.index ?? 999))
           .map((p) => ({
@@ -108,12 +112,10 @@ export function SearchAutocomplete({
           }));
         suggestCache.set(cacheKey, items);
         setSuggestions(items);
-        setOpen(items.length > 0);
+        setOpen(showSuggestions.current && items.length > 0);
         setActiveIndex(-1);
       } catch {
-        // Ignore aborted requests
-      } finally {
-        setLoading(false);
+        // Full-text search remains available if suggestions fail.
       }
     }, 120);
 
@@ -121,9 +123,11 @@ export function SearchAutocomplete({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [searchTerm]);
 
   function navigateToTitle(title: string) {
+    latestQuery.current = "";
+    showSuggestions.current = false;
     setQuery("");
     setSuggestions([]);
     setOpen(false);
@@ -138,15 +142,22 @@ export function SearchAutocomplete({
       navigateToTitle(suggestions[activeIndex].title);
       return;
     }
-    const trimmed = query.trim();
-    if (!trimmed) return;
+    navigateToResults();
+  }
+
+  function navigateToResults() {
+    if (!searchTerm) return;
+    showSuggestions.current = false;
     setOpen(false);
+    setActiveIndex(-1);
     onNavigate?.();
-    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+    router.push(`/search?q=${encodeURIComponent(searchTerm)}`);
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Escape") {
+      if (open) e.preventDefault();
+      showSuggestions.current = false;
       setOpen(false);
       setActiveIndex(-1);
       return;
@@ -154,15 +165,13 @@ export function SearchAutocomplete({
 
     if (!open || suggestions.length === 0) return;
 
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % suggestions.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActiveIndex((prev) =>
-        prev <= 0 ? suggestions.length - 1 : prev - 1
-      );
-    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const nextIndex = e.key === "ArrowDown"
+      ? (activeIndex + 1) % suggestions.length
+      : activeIndex <= 0 ? suggestions.length - 1 : activeIndex - 1;
+    setActiveIndex(nextIndex);
+    document.getElementById(`${listboxId}-opt-${nextIndex}`)?.scrollIntoView({ block: "nearest" });
   }
 
   const isHero = variant === "hero";
@@ -175,8 +184,8 @@ export function SearchAutocomplete({
         aria-label="Search Wikipedia"
         className={
           isHero
-            ? "flex flex-col gap-2 rounded-2xl border-2 border-vice-cream/25 bg-vice-navy/90 p-2 shadow-card backdrop-blur-md sm:flex-row sm:items-center focus-within:border-vice-pink focus-within:shadow-neon-pink transition-all"
-            : "flex w-full overflow-hidden rounded-full border border-vice-border bg-vice-navy-elevated/85 focus-within:border-vice-pink focus-within:shadow-neon-pink transition-all"
+            ? "flex items-center gap-1 rounded-2xl border border-vice-lavender/30 bg-vice-navy/95 p-1.5 shadow-card backdrop-blur-md transition-colors focus-within:border-vice-pink sm:gap-2 sm:rounded-full sm:p-2"
+            : "flex min-h-11 w-full overflow-hidden rounded-full border border-vice-lavender/20 bg-vice-navy/80 transition-colors focus-within:border-vice-pink"
         }
       >
         <label htmlFor={inputId} className="sr-only">
@@ -187,9 +196,9 @@ export function SearchAutocomplete({
           type="search"
           role="combobox"
           aria-expanded={open}
-          aria-controls={listboxId}
+          aria-controls={open ? listboxId : undefined}
           aria-activedescendant={
-            activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined
+            open && activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined
           }
           aria-autocomplete="list"
           autoComplete="off"
@@ -198,114 +207,107 @@ export function SearchAutocomplete({
             const val = e.target.value;
             setQuery(val);
             const trimmed = val.trim();
-            if (trimmed.length < 2) {
-              setSuggestions([]);
-              setOpen(false);
-              setActiveIndex(-1);
-              return;
-            }
-            const cached = suggestCache.get(trimmed.toLowerCase());
-            if (cached) {
-              setSuggestions(cached);
-              setOpen(cached.length > 0);
-              setActiveIndex(-1);
-            }
+            showSuggestions.current = true;
+            if (trimmed === latestQuery.current) return;
+            latestQuery.current = trimmed;
+            const cached = suggestCache.get(trimmed.toLowerCase()) ?? [];
+            setSuggestions(cached);
+            setOpen(cached.length > 0);
+            setActiveIndex(-1);
           }}
           onFocus={() => {
+            showSuggestions.current = true;
             if (suggestions.length > 0) setOpen(true);
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           className={
             isHero
-              ? "w-full bg-transparent px-4 py-3 text-base text-vice-cream placeholder:text-vice-cream/60 focus:outline-none sm:text-lg"
-              : "w-full bg-transparent px-3.5 py-1.5 text-sm text-vice-cream placeholder:text-vice-cream/55 focus:outline-none"
+              ? "min-w-0 flex-1 bg-transparent px-3 py-3 text-base text-vice-lavender placeholder:text-vice-lavender-muted focus:outline-none sm:px-5"
+              : "min-w-0 flex-1 bg-transparent px-4 py-2 text-base text-vice-lavender placeholder:text-vice-lavender-muted focus:outline-none lg:text-sm"
           }
         />
         <button
           type="submit"
           className={
             isHero
-              ? "shrink-0 rounded-xl bg-sunset-gradient px-7 py-3 font-display text-2xl tracking-wider text-vice-cream uppercase shadow-neon-pink transition-transform hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-cyan cursor-pointer"
-              : "rounded-r-full bg-vice-cream/10 px-4 py-1.5 font-menu text-xs font-semibold tracking-wider text-vice-cream uppercase transition-colors hover:bg-vice-pink hover:text-vice-navy focus-visible:outline-2 focus-visible:outline-vice-cyan cursor-pointer"
+              ? "min-h-11 shrink-0 cursor-pointer rounded-full bg-vice-pink px-4 text-sm font-bold text-vice-navy transition-colors hover:bg-vice-lavender focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-lavender sm:px-6"
+              : "cursor-pointer rounded-r-full border-l border-vice-lavender/12 px-4 py-2 text-sm font-semibold text-vice-pink transition-colors hover:bg-vice-pink hover:text-vice-navy focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vice-pink"
           }
         >
-          {loading ? "..." : isHero ? "Search" : "Go"}
+          {isHero ? "Search" : "Go"}
         </button>
       </form>
 
       {open && suggestions.length > 0 && (
-        <ul
-          id={listboxId}
-          role="listbox"
-          aria-label="Article suggestions"
-          className="vice-scrollbar absolute right-0 left-0 z-50 mt-2 max-h-[26rem] overflow-y-auto divide-y divide-vice-purple/30 rounded-2xl border-2 border-vice-purple bg-vice-navy/95 shadow-[0_18px_45px_rgba(24,7,46,0.9)] backdrop-blur-xl"
-        >
-          {suggestions.map((item, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <li
-                key={item.pageid}
-                id={`${listboxId}-opt-${idx}`}
-                role="option"
-                aria-selected={isActive}
-              >
-                <button
-                  type="button"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    navigateToTitle(item.title);
-                  }}
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  className={`flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors cursor-pointer ${
-                    isActive
-                      ? "bg-vice-pink/25 text-vice-cream"
-                      : "text-vice-cream/90 hover:bg-vice-purple/35"
-                  }`}
+        <div className={`search-suggestions z-50 mt-2 overflow-hidden rounded-2xl border border-vice-lavender/15 shadow-card ${variant === "panel" ? "" : "absolute inset-x-0"}`}>
+          <ul
+            id={listboxId}
+            role="listbox"
+            aria-label="Article suggestions"
+            className="vice-scrollbar max-h-[min(20rem,42dvh)] space-y-1 overflow-y-auto overscroll-contain p-1.5 sm:p-2"
+          >
+            {suggestions.map((item, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <li
+                  key={item.pageid}
+                  id={`${listboxId}-opt-${idx}`}
+                  role="option"
+                  aria-selected={isActive}
                 >
-                  {item.thumbnail ? (
-                    <Image
-                      src={item.thumbnail.source}
-                      alt={item.title}
-                      width={48}
-                      height={48}
-                      unoptimized
-                      className="h-11 w-11 shrink-0 rounded-lg border border-vice-purple/60 bg-vice-navy-elevated object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-vice-purple/60 bg-vice-navy-elevated font-display text-base text-vice-yellow">
-                      W
-                    </span>
-                  )}
-
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-vice-cream sm:text-base">
-                      {item.title}
-                    </p>
-                    {item.description && (
-                      <p className="mt-0.5 truncate text-xs text-vice-cream/70 sm:text-[13px]">
-                        {item.description}
-                      </p>
-                    )}
-                  </div>
-
-                  <span
-                    aria-hidden="true"
-                    className={`shrink-0 text-sm font-bold transition-transform ${
-                      isActive ? "translate-x-0.5 text-vice-yellow" : "text-vice-cream/35"
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => navigateToTitle(item.title)}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    className={`flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border px-2.5 py-2 text-left transition-colors sm:px-3 ${
+                      isActive
+                        ? "border-vice-pink/30 bg-vice-pink/12"
+                        : "border-transparent hover:bg-vice-lavender/8"
                     }`}
                   >
-                    &rarr;
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-          <li className="bg-vice-navy-elevated/80 px-4 py-2.5 text-xs text-vice-yellow">
-            Press <kbd className="rounded bg-vice-navy px-1.5 py-0.5 font-mono">Enter</kbd> to
-            search all results for &ldquo;{query.trim()}&rdquo;
-          </li>
-        </ul>
+                    {item.thumbnail ? (
+                      <Image
+                        src={item.thumbnail.source}
+                        alt=""
+                        width={48}
+                        height={48}
+                        unoptimized
+                        className="h-10 w-10 shrink-0 rounded-lg bg-vice-navy object-cover"
+                      />
+                    ) : (
+                      <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-vice-lavender/10 font-semibold text-vice-pink">
+                        {Array.from(item.title)[0]?.toUpperCase()}
+                      </span>
+                    )}
+
+                    <div className="min-w-0 flex-1">
+                      <p className={`truncate text-sm font-semibold ${isActive ? "text-vice-pink" : "text-vice-lavender"}`}>
+                        {item.title}
+                      </p>
+                      {item.description && (
+                        <p className="mt-0.5 truncate text-xs text-vice-lavender-muted sm:text-[13px]">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <button
+            type="button"
+            onClick={navigateToResults}
+            className="flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2 border-t border-vice-lavender/10 px-4 py-2 text-left text-sm font-semibold text-vice-pink hover:bg-vice-pink/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vice-pink"
+          >
+            <span className="shrink-0">View all results for</span>
+            <span className="truncate text-vice-lavender">&ldquo;{searchTerm}&rdquo;</span>
+          </button>
+        </div>
       )}
     </div>
   );

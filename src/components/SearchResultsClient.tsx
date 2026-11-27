@@ -207,7 +207,7 @@ export function SearchResultsClient() {
         <p className="mt-2 text-base text-vice-ink-muted">{error}</p>
         <Link
           href={`/search?q=${encodeURIComponent(query)}`}
-          className="mt-6 inline-block rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-cream uppercase shadow-hard"
+          className="mt-6 inline-block rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-navy uppercase shadow-hard"
         >
           Retry Search
         </Link>
@@ -230,7 +230,7 @@ export function SearchResultsClient() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/"
-            className="rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-cream uppercase shadow-hard"
+            className="rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-navy uppercase shadow-hard"
           >
             Back to Home
           </Link>
@@ -262,17 +262,17 @@ export function SearchResultsClient() {
           <li key={item.pageid}>
             <Link
               href={getWikiHref(item.title)}
-              className="vice-card group block rounded-2xl bg-vice-cream p-5 text-vice-ink transition-all duration-200 ease-out hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-vice-cyan"
+              className="editorial-card group block rounded-2xl px-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vice-pink sm:px-6 sm:py-5"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-display text-2xl tracking-wide text-vice-navy uppercase group-hover:text-vice-pink transition-colors">
+                <h2 className="editorial-article-title min-w-0 [overflow-wrap:anywhere] group-hover:text-vice-pink">
                   {item.title}
                 </h2>
-                <span className="text-xs font-semibold text-vice-purple">
+                <span className="text-xs font-medium text-vice-lavender-muted">
                   {item.wordcount.toLocaleString()} words
                 </span>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-vice-ink-muted">
+              <p className="mt-2 text-sm leading-relaxed text-vice-lavender [overflow-wrap:anywhere] sm:text-base">
                 {renderSnippet(item.snippet)}&hellip;
               </p>
             </Link>
@@ -292,7 +292,7 @@ export function SearchResultsClient() {
             type="button"
             onClick={handleLoadMore}
             disabled={loadingMore}
-            className="rounded-xl border-2 border-vice-cream bg-sunset-gradient px-7 py-3 font-display text-xl tracking-wider text-vice-cream uppercase shadow-hard transition-transform hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
+            className="rounded-xl border-2 border-vice-cream bg-sunset-gradient px-7 py-3 font-display text-xl tracking-wider text-vice-navy uppercase shadow-hard transition-transform hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
           >
             {loadingMore ? "Loading..." : "Load More Results"}
           </button>
