@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { getWikiHref, type WikiSearchItem } from "@/lib/wiki";
+import { SearchResultsSkeleton } from "@/components/SearchResultsSkeleton";
 
 const SAMPLE_TOPICS = [
   "Grand Theft Auto VI",
@@ -14,6 +15,9 @@ const SAMPLE_TOPICS = [
   "Apollo 11",
   "Rockstar Games",
 ];
+
+const panelClass = "editorial-card rounded-2xl border border-vice-lavender/12 px-5 py-7 sm:px-8 sm:py-9";
+const primaryAction = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-vice-pink px-5 text-sm font-semibold text-vice-navy transition-colors hover:bg-vice-lavender focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-pink disabled:cursor-wait disabled:opacity-60";
 
 /**
  * Safely renders Wikipedia search snippets, highlighting <span class="searchmatch">
@@ -40,7 +44,7 @@ function renderSnippet(rawSnippet: string): ReactNode[] {
       nodes.push(
         <mark
           key={idx}
-          className="rounded bg-vice-yellow/60 px-1 font-semibold text-vice-navy"
+          className="rounded-sm bg-vice-pink/12 text-vice-pink"
         >
           {clean}
         </mark>
@@ -53,19 +57,35 @@ function renderSnippet(rawSnippet: string): ReactNode[] {
   return nodes;
 }
 
+interface SearchContinuation {
+  sroffset: number;
+  continue?: string;
+}
+
 interface RawClientSearchResponse {
-  continue?: { sroffset?: number };
+  continue?: Partial<SearchContinuation>;
+  error?: { code: string };
   query?: {
     searchinfo?: { totalhits?: number };
     search?: WikiSearchItem[];
   };
 }
 
+function uniqueResults(results: WikiSearchItem[]) {
+  const seen = new Set<number>();
+  return results.filter(({ pageid }) => {
+    if (seen.has(pageid)) return false;
+    seen.add(pageid);
+    return true;
+  });
+}
+
 async function fetchWikipediaSearch(
   query: string,
-  offset: number,
-  signal?: AbortSignal
+  continuation: SearchContinuation | null,
+  signal: AbortSignal
 ) {
+  const offset = continuation?.sroffset ?? 0;
   const params = new URLSearchParams({
     action: "query",
     list: "search",
@@ -77,6 +97,8 @@ async function fetchWikipediaSearch(
     origin: "*",
     utf8: "1",
   });
+  if (continuation?.continue) params.set("continue", continuation.continue);
+
   const res = await fetch(
     `https://${siteConfig.wikiLang}.wikipedia.org/w/api.php?${params.toString()}`,
     { signal }
@@ -85,10 +107,14 @@ async function fetchWikipediaSearch(
     throw new Error(`Wikipedia search returned HTTP ${res.status}`);
   }
   const json = (await res.json()) as RawClientSearchResponse;
+  if (json.error) throw new Error(`Wikipedia search returned ${json.error.code}`);
+  const nextOffset = json.continue?.sroffset;
   return {
-    results: json.query?.search ?? [],
+    results: uniqueResults(json.query?.search ?? []),
     totalHits: json.query?.searchinfo?.totalhits ?? 0,
-    nextOffset: json.continue?.sroffset ?? null,
+    continuation: typeof nextOffset === "number" && nextOffset > offset
+      ? { sroffset: nextOffset, continue: json.continue?.continue }
+      : null,
   };
 }
 
@@ -100,179 +126,133 @@ export function SearchResultsClient() {
   const searchParams = useSearchParams();
   const query = (searchParams.get("q") ?? "").trim();
 
-  const [results, setResults] = useState<WikiSearchItem[]>([]);
-  const [totalHits, setTotalHits] = useState(0);
-  const [nextOffset, setNextOffset] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false);
+  if (!query) {
+    return (
+      <div className={panelClass}>
+        <h2 className="editorial-article-title">Topics to explore</h2>
+        <ul className="mt-4 flex flex-wrap gap-2.5">
+          {SAMPLE_TOPICS.map((topic) => (
+            <li key={topic}>
+              <Link href={getWikiHref(topic)} className="inline-flex min-h-11 items-center rounded-full border border-vice-lavender/20 px-4 text-sm font-medium text-vice-lavender transition-colors hover:border-vice-pink hover:text-vice-pink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-pink">
+                {topic}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  return <QueryResults key={query} query={query} />;
+}
+
+function QueryResults({ query }: { query: string }) {
+  const [data, setData] = useState<Awaited<ReturnType<typeof fetchWikipediaSearch>> | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const request = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (!query) return;
-
     const controller = new AbortController();
-    let cancelled = false;
+    request.current = controller;
+    const { signal } = controller;
 
     async function run() {
-      setLoading(true);
-      setError(null);
       try {
-        const data = await fetchWikipediaSearch(query, 0, controller.signal);
-        if (!cancelled) {
-          setResults(data.results);
-          setTotalHits(data.totalHits);
-          setNextOffset(data.nextOffset);
+        const results = await fetchWikipediaSearch(query, null, signal);
+        if (!signal.aborted) {
+          setData(results);
           document.title = `Search: ${query} | ${siteConfig.name}`;
         }
-      } catch (err) {
-        if (!cancelled && !controller.signal.aborted) {
-          setError(
-            err instanceof Error ? err.message : "Search request failed."
-          );
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
+      } catch {
+        if (!signal.aborted) setError("Check your connection and try again.");
       }
     }
 
-    run();
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [query]);
+    void run();
+    return () => controller.abort();
+  }, [query, attempt]);
 
   async function handleLoadMore() {
-    if (nextOffset === null || loadingMore || !query) return;
+    const signal = request.current?.signal;
+    if (!data?.continuation || loadingMore || !signal || signal.aborted) return;
     setLoadingMore(true);
     setError(null);
     try {
-      const data = await fetchWikipediaSearch(query, nextOffset);
-      setResults((prev) => [...prev, ...data.results]);
-      setNextOffset(data.nextOffset);
+      const more = await fetchWikipediaSearch(query, data.continuation, signal);
+      if (!signal.aborted) {
+        setData({ ...data, results: uniqueResults([...data.results, ...more.results]), continuation: more.continuation });
+      }
     } catch {
-      setError("Could not load more results. Please try again.");
+      if (!signal.aborted) setError("Could not load more results. Please try again.");
     } finally {
-      setLoadingMore(false);
+      if (!signal.aborted) setLoadingMore(false);
     }
   }
 
-  if (!query) {
+  if (!data && !error) return <SearchResultsSkeleton />;
+
+  if (!data) {
     return (
-      <div className="vice-card rounded-2xl bg-vice-cream p-6 text-vice-ink sm:p-10">
-        <h2 className="font-display text-3xl text-vice-navy uppercase">
-          Search Any Topic
-        </h2>
-        <p className="mt-2 text-base text-vice-ink-muted">
-          Enter a keyword above to search across all of English Wikipedia, or
-          jump into one of these topics:
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2.5">
-          {SAMPLE_TOPICS.map((topic) => (
-            <Link
-              key={topic}
-              href={getWikiHref(topic)}
-              className="rounded-xl border-2 border-vice-navy bg-vice-cream-muted px-4 py-2 font-display text-base tracking-wide text-vice-navy uppercase transition-colors hover:border-vice-pink hover:bg-vice-pink hover:text-vice-cream"
-            >
-              {topic}
-            </Link>
-          ))}
+      <div className={panelClass}>
+        <div role="alert">
+          <h2 className="editorial-article-title">Could not complete the search</h2>
+          <p className="mt-2 text-vice-lavender-muted">{error}</p>
         </div>
+        <button type="button" className={`mt-5 ${primaryAction}`} onClick={() => {
+          setError(null);
+          setAttempt((previous) => previous + 1);
+        }}>
+          Try again
+        </button>
       </div>
     );
   }
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-28 animate-pulse rounded-2xl border-2 border-vice-border bg-vice-navy-elevated"
-          />
-        ))}
-      </div>
-    );
-  }
-
-  if (error && results.length === 0) {
-    return (
-      <div className="vice-card rounded-2xl bg-vice-cream p-6 text-vice-ink sm:p-10">
-        <p className="font-display text-sm tracking-widest text-vice-pink uppercase">
-          Search Error
-        </p>
-        <h2 className="mt-1 font-display text-3xl text-vice-navy uppercase">
-          Could not complete search
-        </h2>
-        <p className="mt-2 text-base text-vice-ink-muted">{error}</p>
-        <Link
-          href={`/search?q=${encodeURIComponent(query)}`}
-          className="mt-6 inline-block rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-navy uppercase shadow-hard"
-        >
-          Retry Search
-        </Link>
-      </div>
-    );
-  }
-
+  const { results, totalHits, continuation } = data;
   if (results.length === 0) {
     return (
-      <div className="vice-card rounded-2xl bg-vice-cream p-6 text-vice-ink sm:p-10">
-        <p className="font-display text-sm tracking-widest text-vice-purple uppercase">
-          0 Matches
-        </p>
-        <h2 className="mt-1 font-display text-3xl text-vice-navy uppercase">
+      <div className={panelClass}>
+        <h2 className="editorial-article-title [overflow-wrap:anywhere]">
           No articles found for &ldquo;{query}&rdquo;
         </h2>
-        <p className="mt-2 text-base text-vice-ink-muted">
+        <p className="mt-2 text-vice-lavender-muted">
           Check your spelling or try broader keywords.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/"
-            className="rounded-xl border-2 border-vice-navy bg-sunset-gradient px-5 py-2.5 font-display text-lg tracking-wider text-vice-navy uppercase shadow-hard"
-          >
-            Back to Home
-          </Link>
-          <a
-            href="/random"
-            className="rounded-xl border-2 border-vice-navy bg-vice-cream-muted px-5 py-2.5 font-display text-lg tracking-wider text-vice-navy uppercase"
-          >
-            Try a Random Article
-          </a>
-        </div>
+        <a href="/random" className={`mt-5 ${primaryAction}`}>Random article</a>
       </div>
     );
   }
 
   return (
     <div>
-      <p className="mb-5 text-sm text-vice-cream/75">
-        Showing{" "}
-        <span className="font-semibold text-vice-yellow">{results.length}</span>{" "}
-        of{" "}
-        <span className="font-semibold text-vice-yellow">
-          {totalHits.toLocaleString()}
-        </span>{" "}
-        results for &ldquo;{query}&rdquo;
-      </p>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 sm:mb-5">
+        <h2 className="min-w-0 text-lg font-semibold tracking-tight text-vice-lavender [overflow-wrap:anywhere] sm:text-xl">
+          Results for <span className="text-vice-pink">&ldquo;{query}&rdquo;</span>
+        </h2>
+        <p role="status" className="text-sm text-vice-lavender-muted tabular-nums">
+          Showing {results.length.toLocaleString()} of {totalHits.toLocaleString()}
+        </p>
+      </div>
 
-      <ul className="space-y-4">
+      <ul className="editorial-card divide-y divide-vice-lavender/12 overflow-hidden rounded-2xl border border-vice-lavender/12">
         {results.map((item) => (
           <li key={item.pageid}>
             <Link
               href={getWikiHref(item.title)}
-              className="editorial-card group block rounded-2xl px-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vice-pink sm:px-6 sm:py-5"
+              prefetch={false}
+              className="group block px-5 py-4 transition-colors hover:bg-vice-lavender/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vice-pink sm:px-7 sm:py-5"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="editorial-article-title min-w-0 [overflow-wrap:anywhere] group-hover:text-vice-pink">
+                <h3 className="editorial-article-title min-w-0 [overflow-wrap:anywhere] group-hover:text-vice-pink">
                   {item.title}
-                </h2>
-                <span className="text-xs font-medium text-vice-lavender-muted">
+                </h3>
+                <span className="text-xs text-vice-lavender-muted tabular-nums">
                   {item.wordcount.toLocaleString()} words
                 </span>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-vice-lavender [overflow-wrap:anywhere] sm:text-base">
+              <p className="mt-2 max-w-[76ch] text-sm leading-relaxed text-vice-lavender-muted [overflow-wrap:anywhere] sm:text-base">
                 {renderSnippet(item.snippet)}&hellip;
               </p>
             </Link>
@@ -281,20 +261,20 @@ export function SearchResultsClient() {
       </ul>
 
       {error && (
-        <p className="mt-4 rounded-xl border-2 border-vice-pink bg-vice-navy-elevated px-4 py-3 text-sm text-vice-cream">
+        <p role="alert" className="mt-4 rounded-xl border border-vice-pink/35 bg-vice-pink/8 px-4 py-3 text-sm text-vice-lavender">
           {error}
         </p>
       )}
 
-      {nextOffset !== null && (
+      {continuation && (
         <div className="mt-8 flex justify-center">
           <button
             type="button"
             onClick={handleLoadMore}
             disabled={loadingMore}
-            className="rounded-xl border-2 border-vice-cream bg-sunset-gradient px-7 py-3 font-display text-xl tracking-wider text-vice-navy uppercase shadow-hard transition-transform hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
+            className={primaryAction}
           >
-            {loadingMore ? "Loading..." : "Load More Results"}
+            {loadingMore ? "Loading more…" : "Load more results"}
           </button>
         </div>
       )}

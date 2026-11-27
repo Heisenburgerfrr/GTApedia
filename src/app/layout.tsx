@@ -61,9 +61,9 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     images: [
       {
-        url: "/brand/hero-banner.png",
-        width: 1920,
-        height: 640,
+        url: "/brand/social-preview.jpg",
+        width: 1200,
+        height: 404,
         alt: `${siteConfig.name} — ${siteConfig.tagline}`,
       },
     ],
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${siteConfig.name} — ${siteConfig.tagline}`,
     description: siteConfig.description,
-    images: ["/brand/hero-banner.png"],
+    images: ["/brand/social-preview.jpg"],
   },
 };
 

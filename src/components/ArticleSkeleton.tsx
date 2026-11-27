@@ -1,28 +1,25 @@
+/** Reserves the article title, contents, and reading area while content loads. */
 export function ArticleSkeleton() {
   return (
-    <div>
-      {/* Hero Skeleton */}
-      <div className="border-b border-vice-border/60 bg-vice-navy-top/60 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="mx-auto flex max-w-[1520px] flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div className="w-full max-w-2xl space-y-3">
-            <div className="h-5 w-48 animate-pulse rounded-md bg-vice-navy-elevated" />
-            <div className="h-12 w-3/4 animate-pulse rounded-xl bg-vice-navy-elevated" />
-            <div className="h-5 w-1/2 animate-pulse rounded-md bg-vice-navy-elevated" />
-          </div>
-          <div className="h-36 w-52 shrink-0 animate-pulse rounded-2xl bg-vice-navy-elevated" />
+    <div role="status">
+      <span className="sr-only">Loading article…</span>
+      <div aria-hidden="true" className="border-b border-vice-lavender/12 bg-vice-navy-top">
+        <div className="editorial-section flex min-h-48 flex-col justify-center gap-4 py-7 motion-safe:animate-pulse sm:min-h-55 sm:py-10">
+          <div className="h-4 w-24 rounded bg-vice-pink/15" />
+          <div className="h-10 w-3/4 max-w-xl rounded-lg bg-vice-lavender/12 sm:h-14" />
+          <div className="h-4 w-1/2 max-w-xs rounded bg-vice-lavender/10" />
         </div>
       </div>
 
-      {/* Body Skeleton */}
-      <div className="mx-auto max-w-[1520px] px-4 py-8 sm:px-6 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <div className="mb-6 h-12 animate-pulse rounded-2xl border border-vice-border/60 bg-vice-navy-elevated lg:mb-0 lg:h-96" />
-        <div className="space-y-4 rounded-2xl border border-vice-border/60 bg-vice-navy-elevated/70 p-6 sm:p-10">
-          <div className="h-5 w-full animate-pulse rounded bg-vice-navy" />
-          <div className="h-5 w-11/12 animate-pulse rounded bg-vice-navy" />
-          <div className="h-5 w-4/5 animate-pulse rounded bg-vice-navy" />
-          <div className="mt-6 h-48 w-full animate-pulse rounded-xl bg-vice-navy" />
-          <div className="h-5 w-full animate-pulse rounded bg-vice-navy" />
-          <div className="h-5 w-5/6 animate-pulse rounded bg-vice-navy" />
+      <div aria-hidden="true" className="editorial-section py-6 sm:py-8 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-8">
+        <div className="editorial-card mb-5 h-12 rounded-2xl border border-vice-lavender/15 motion-safe:animate-pulse lg:mb-0 lg:h-72" />
+        <div className="space-y-4 rounded-2xl bg-vice-cream p-4 motion-safe:animate-pulse sm:p-7 lg:p-9">
+          <div className="h-4 w-full rounded bg-vice-ink/10" />
+          <div className="h-4 w-11/12 rounded bg-vice-ink/10" />
+          <div className="h-4 w-4/5 rounded bg-vice-ink/10" />
+          <div className="mt-7 h-10 rounded-lg bg-vice-pink/25" />
+          <div className="h-4 w-full rounded bg-vice-ink/10" />
+          <div className="h-4 w-5/6 rounded bg-vice-ink/10" />
         </div>
       </div>
     </div>

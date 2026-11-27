@@ -410,6 +410,17 @@ a.editorial-card {
 .wiki-prose p {
   margin-top: 1em;
   margin-bottom: 1em;
+  max-inline-size: 76ch;
+}
+
+.wiki-prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.wiki-prose pre {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .wiki-prose h2 {
@@ -431,11 +442,9 @@ a.editorial-card {
 .wiki-prose h3 {
   margin-top: 1.6rem;
   margin-bottom: 0.6rem;
-  font-family: var(--font-display);
+  font-weight: 650;
   font-size: 1.35rem;
   line-height: 1.2;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
   color: var(--color-purple);
   scroll-margin-top: 5.5rem;
 }
@@ -500,7 +509,7 @@ a.editorial-card {
 .wiki-prose .thumb {
   margin: 1.25rem 0;
   padding: 0.6rem;
-  border: 2px solid var(--color-navy);
+  border: 1px solid color-mix(in srgb, var(--color-navy) 18%, transparent);
   border-radius: 0.75rem;
   background-color: var(--color-cream-muted);
   max-width: 100%;
@@ -530,7 +539,7 @@ a.editorial-card {
 }
 
 .wiki-prose .gallerybox {
-  border: 2px solid var(--color-navy);
+  border: 1px solid color-mix(in srgb, var(--color-navy) 18%, transparent);
   border-radius: 0.5rem;
   padding: 0.5rem;
   background-color: var(--color-cream-muted);
@@ -553,10 +562,9 @@ a.editorial-card {
   max-width: 100%;
   overflow-x: auto;
   margin: 1.25rem 0;
-  border: 2px solid var(--color-navy);
+  border: 1px solid color-mix(in srgb, var(--color-navy) 20%, transparent);
   border-radius: 0.75rem;
   background-color: var(--color-cream);
-  box-shadow: var(--shadow-hard);
 }
 
 .wiki-table-wrap table {
@@ -569,13 +577,11 @@ a.editorial-card {
 
 .wiki-table-wrap caption {
   padding: 0.55rem 0.75rem;
-  border-bottom: 2px solid var(--color-navy);
-  background: linear-gradient(90deg, rgba(243, 90, 120, 0.16), rgba(255, 155, 85, 0.14));
-  font-family: var(--font-display);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-navy) 20%, transparent);
+  background: color-mix(in srgb, var(--color-pink) 35%, var(--color-cream));
+  font-weight: 650;
   font-size: 1.05rem;
-  letter-spacing: 0.04em;
   text-align: left;
-  text-transform: uppercase;
   color: var(--color-navy);
 }
 

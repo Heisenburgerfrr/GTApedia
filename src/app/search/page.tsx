@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import { HeroSearch } from "@/components/HeroSearch";
+import { SearchAutocomplete } from "@/components/SearchAutocomplete";
 import { SearchResultsClient } from "@/components/SearchResultsClient";
+import { SearchResultsSkeleton } from "@/components/SearchResultsSkeleton";
 
 export const metadata: Metadata = {
   title: "Search Wikipedia",
@@ -13,35 +14,33 @@ export const metadata: Metadata = {
   },
 };
 
-function SearchSkeleton() {
-  return (
-    <div className="space-y-4">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div
-          key={i}
-          className="h-28 animate-pulse rounded-2xl border-2 border-vice-border bg-vice-navy-elevated"
-        />
-      ))}
-    </div>
-  );
-}
-
+/** Renders full-text Wikipedia search in GTApedia’s editorial layout. */
 export default function SearchPage() {
   return (
-    <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <div className="mb-8">
-        <p className="font-script text-xl text-vice-yellow">
-          Search across all of Wikipedia
-        </p>
-        <h1 className="mt-1 font-display text-4xl tracking-wider text-vice-cream uppercase sm:text-5xl">
-          Search Results
-        </h1>
-        <HeroSearch />
-      </div>
+    <div>
+      <section aria-labelledby="search-heading" className="relative z-10 isolate border-b border-vice-lavender/12 bg-vice-navy-top">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="home-hero-art absolute inset-y-0 right-0 w-full bg-[url('/brand/hero-bg.webp')] bg-cover bg-[center_62%] opacity-40 md:w-3/4 md:opacity-65" />
+          <div className="home-hero-shade absolute inset-0" />
+        </div>
+        <div className="editorial-section homepage-editorial relative grid items-end gap-5 py-10 sm:gap-7 sm:py-14 md:grid-cols-2">
+          <h1 id="search-heading" className="font-display text-[clamp(2.55rem,6vw,5.25rem)] leading-none font-bold tracking-tight text-vice-lavender uppercase">
+            Search <span className="block text-vice-pink">Wikipedia</span>
+          </h1>
+          <SearchAutocomplete
+            inputId="search-page-query"
+            variant="hero"
+            placeholder="Search Wikipedia articles"
+            className="min-w-0"
+          />
+        </div>
+      </section>
 
-      <Suspense fallback={<SearchSkeleton />}>
-        <SearchResultsClient />
-      </Suspense>
-    </section>
+      <section aria-label="Search results" className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
+        <Suspense fallback={<SearchResultsSkeleton />}>
+          <SearchResultsClient />
+        </Suspense>
+      </section>
+    </div>
   );
 }

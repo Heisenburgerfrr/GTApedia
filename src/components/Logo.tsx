@@ -15,7 +15,7 @@ export function Logo({ size = "md" }: LogoProps) {
       aria-label={`${siteConfig.name} home`}
     >
       <Image
-        src="/brand/logo-mono.png"
+        src="/brand/wordmark.webp"
         alt=""
         width={420}
         height={136}

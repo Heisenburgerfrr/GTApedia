@@ -21,9 +21,9 @@ function QuickStatsBox({
   return (
     <aside
       aria-label="Article quick stats"
-      className={`overflow-hidden rounded-2xl border-2 border-vice-navy bg-vice-cream-muted shadow-hard ${className}`}
+      className={`overflow-hidden rounded-xl border border-vice-navy/15 bg-vice-cream-muted ${className}`}
     >
-      <div className="border-b border-vice-navy/15 bg-sunset-gradient px-4 py-2.5 text-sm font-bold text-vice-navy">
+      <div className="border-b border-vice-navy/15 bg-vice-pink px-4 py-2.5 text-sm font-semibold text-vice-navy">
         Quick Stats
       </div>
       <div
@@ -37,7 +37,7 @@ function QuickStatsBox({
 /**
  * Renders the Wikipedia lead content (always visible), Quick Stats infobox
  * (floated right on md+ beside the lead, or stacked below the lead on mobile),
- * and collapsible mission-banner sections.
+ * and collapsible sections.
  */
 export function ArticleBody({
   leadFirstParaHtml,
@@ -136,13 +136,13 @@ export function ArticleBody({
     <div
       ref={bodyRef}
       onClick={handleWikiLinkClick}
-      className="wiki-prose break-words text-[16.5px] leading-[1.75] text-vice-ink sm:text-[18px]"
+      className="wiki-prose text-[16.5px] leading-[1.75] text-vice-ink [overflow-wrap:anywhere] sm:text-[18px]"
     >
       {/* Desktop/Tablet: floated right beside lead just like desktop Wikipedia */}
       {infoboxHtml && (
         <QuickStatsBox
           html={infoboxHtml}
-          className="max-md:hidden md:float-right md:mb-5 md:ml-7 md:w-72 lg:w-80"
+          className="max-md:hidden md:float-right md:mb-5 md:ml-6 md:w-[min(38%,18rem)]"
         />
       )}
 
@@ -160,16 +160,16 @@ export function ArticleBody({
       )}
 
       {sections.length > 0 && (
-        <div className="mt-8 mb-4 flex items-center justify-between gap-3 border-b-2 border-vice-navy/15 pb-3">
-          <span className="font-display text-sm tracking-widest text-vice-purple uppercase">
-            {sections.length} Sections
+        <div className="mt-8 mb-4 flex items-center justify-between gap-3 border-b border-vice-navy/15 pb-3">
+          <span className="text-sm font-semibold text-vice-purple">
+            {sections.length} {sections.length === 1 ? "section" : "sections"}
           </span>
           <button
             type="button"
             onClick={() => setAll(!anyOpen)}
-            className="rounded-lg border-2 border-vice-navy bg-vice-cream-muted px-3 py-1 font-display text-sm tracking-wider text-vice-navy uppercase transition-colors hover:bg-vice-navy hover:text-vice-cream cursor-pointer"
+            className="min-h-11 cursor-pointer rounded-full border border-vice-navy/20 px-4 text-sm font-semibold text-vice-purple transition-colors hover:border-vice-purple hover:bg-vice-cream-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-purple"
           >
-            {anyOpen ? "Collapse All" : "Expand All"}
+            {anyOpen ? "Collapse all" : "Expand all"}
           </button>
         </div>
       )}
@@ -185,12 +185,12 @@ export function ArticleBody({
                   onClick={() => toggleSection(sec.id)}
                   aria-expanded={isOpen}
                   aria-controls={`panel-${sec.id}`}
-                  className="flex min-h-[48px] w-full items-center justify-between gap-3 border-l-[5px] border-l-vice-pink border-b-2 border-b-vice-navy bg-gradient-to-r from-vice-pink/15 to-vice-orange/10 px-3.5 py-2 text-left font-display text-xl leading-tight tracking-wide text-vice-navy uppercase transition-colors hover:from-vice-pink/25 hover:to-vice-orange/20 focus-visible:outline-2 focus-visible:outline-vice-cyan cursor-pointer sm:px-4 sm:text-[1.65rem]"
+                  className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-vice-navy/12 bg-vice-pink/22 px-3.5 py-2.5 text-left font-sans text-lg leading-tight font-semibold tracking-tight text-vice-navy transition-colors hover:bg-vice-pink/45 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vice-purple sm:px-4 sm:text-[1.35rem]"
                 >
                   <span className="min-w-0 break-words">{sec.title}</span>
                   <span
                     aria-hidden="true"
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-vice-navy bg-vice-cream font-sans text-lg font-bold text-vice-navy"
+                    className="grid size-7 shrink-0 place-items-center rounded-full bg-vice-cream/75 text-base font-semibold text-vice-purple"
                   >
                     {isOpen ? "−" : "+"}
                   </span>

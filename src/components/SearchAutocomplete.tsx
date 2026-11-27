@@ -125,7 +125,7 @@ export function SearchAutocomplete({
     };
   }, [searchTerm]);
 
-  function navigateToTitle(title: string) {
+  function navigate(href: string) {
     latestQuery.current = "";
     showSuggestions.current = false;
     setQuery("");
@@ -133,13 +133,13 @@ export function SearchAutocomplete({
     setOpen(false);
     setActiveIndex(-1);
     onNavigate?.();
-    router.push(getWikiHref(title));
+    router.push(href);
   }
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (open && activeIndex >= 0 && suggestions[activeIndex]) {
-      navigateToTitle(suggestions[activeIndex].title);
+      navigate(getWikiHref(suggestions[activeIndex].title));
       return;
     }
     navigateToResults();
@@ -147,11 +147,7 @@ export function SearchAutocomplete({
 
   function navigateToResults() {
     if (!searchTerm) return;
-    showSuggestions.current = false;
-    setOpen(false);
-    setActiveIndex(-1);
-    onNavigate?.();
-    router.push(`/search?q=${encodeURIComponent(searchTerm)}`);
+    navigate(`/search?q=${encodeURIComponent(searchTerm)}`);
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
@@ -260,7 +256,7 @@ export function SearchAutocomplete({
                     type="button"
                     tabIndex={-1}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => navigateToTitle(item.title)}
+                    onClick={() => navigate(getWikiHref(item.title))}
                     onMouseEnter={() => setActiveIndex(idx)}
                     className={`flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border px-2.5 py-2 text-left transition-colors sm:px-3 ${
                       isActive

@@ -243,6 +243,9 @@ export function cleanArticleHtml(
     $el.removeAttr("bgcolor");
     $el.removeAttr("color");
     $el.removeAttr("width");
+    // Parsoid's editing metadata is large and has no role in the reader.
+    $el.removeAttr("data-mw");
+    $el.removeAttr("data-parsoid");
   });
 
   const imageCredits: ImageCredit[] = [];

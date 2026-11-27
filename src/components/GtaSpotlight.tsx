@@ -25,18 +25,19 @@ export function GtaSpotlight({ summary, relatedArticles }: GtaSpotlightProps) {
       </div>
       <Link
         href={getWikiHref(title)}
+        prefetch={false}
         className="editorial-card group grid overflow-hidden rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vice-pink md:grid-cols-[1.2fr_1fr]"
       >
         <div className="relative grid aspect-video place-items-center overflow-hidden bg-vice-navy md:order-2 md:aspect-auto md:min-h-72">
           <Image
-            src="/brand/hero-bg-4k.jpg"
+            src="/brand/hero-bg.webp"
             alt=""
             fill
             sizes="(min-width: 120rem) 645px, (min-width: 48rem) 43vw, 92vw"
             className="object-cover opacity-75"
           />
           <Image
-            src="/brand/vi-badge.png"
+            src="/brand/vi-badge.webp"
             alt=""
             width={224}
             height={224}
@@ -49,7 +50,7 @@ export function GtaSpotlight({ summary, relatedArticles }: GtaSpotlightProps) {
             {title}
           </h3>
           <p className="mt-3 line-clamp-3 max-w-[54ch] text-sm leading-relaxed text-vice-lavender-muted sm:text-base">
-            {summary?.extract || "Explore the game, its setting, and its development on Wikipedia."}
+            {summary?.extract || "Explore Grand Theft Auto VI, from Vice City and the state of Leonida to the game’s characters and development."}
           </p>
           <span className="mt-5 rounded-full bg-vice-pink px-4 py-2.5 text-sm font-semibold text-vice-navy transition-colors group-hover:bg-vice-lavender">
             Read the article

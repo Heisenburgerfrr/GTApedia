@@ -99,7 +99,6 @@ export interface WikiFeaturedFeed {
 }
 
 const REVALIDATE_ARTICLE_SECONDS = 60 * 60 * 24; // 24 hours
-const REVALIDATE_FEATURED_SECONDS = 60 * 60; // 1 hour
 
 function getRestBaseUrl(): string {
   return `https://${siteConfig.wikiLang}.wikipedia.org/api/rest_v1`;
@@ -268,14 +267,12 @@ export async function getBatchSummaries(
       pithumbsize: "400",
       redirects: "1",
       format: "json",
+      origin: "*",
       utf8: "1",
     });
 
     try {
-      const res = await fetch(`${getActionApiUrl()}?${params.toString()}`, {
-        headers: getDefaultHeaders("application/json"),
-        next: { revalidate: REVALIDATE_ARTICLE_SECONDS },
-      });
+      const res = await fetch(`${getActionApiUrl()}?${params.toString()}`);
       if (!res.ok) continue;
 
       const json = (await res.json()) as RawBatchQueryResponse;
@@ -321,10 +318,11 @@ export async function getBatchSummaries(
 
 /**
  * Fetches full Parsoid HTML for a Wikipedia article, following redirects and resolving
- * the canonical title. Cached for 24 hours (with >2MB fallback) and deduplicated via cache().
+ * the canonical title. The optional raw cache falls back to an uncached fetch for oversized HTML.
  */
 export const getArticleHtml = cache(async function getArticleHtml(
-  title: string
+  title: string,
+  { cacheRawHtml = true }: { cacheRawHtml?: boolean } = {}
 ): Promise<WikiResult<WikiArticleHtml>> {
   const trimmed = title.trim();
   if (!trimmed) {
@@ -341,7 +339,7 @@ export const getArticleHtml = cache(async function getArticleHtml(
       res = await fetch(url, {
         headers: getDefaultHeaders("text/html; charset=utf-8"),
         redirect: "follow",
-        next: { revalidate: REVALIDATE_ARTICLE_SECONDS },
+        ...(cacheRawHtml ? { next: { revalidate: REVALIDATE_ARTICLE_SECONDS } } : { cache: "no-store" }),
       });
     } catch (cacheErr) {
       // Next.js data cache rejects responses > 2MB (e.g. World War II); fall back to uncached fetch
@@ -611,17 +609,14 @@ function formatUtcDateParts(date: Date): { year: string; month: string; day: str
 
 /**
  * Fetches Wikipedia's featured feed (Today's featured article, Most read, On this day).
- * Cached for 1 hour. Returns a safe empty fallback if upstream fails.
+ * Uses the browser HTTP cache. Returns a safe empty fallback if upstream fails.
  */
 export async function getFeatured(date: Date = new Date()): Promise<WikiFeaturedFeed> {
   const { year, month, day, iso } = formatUtcDateParts(date);
   const url = `${getRestBaseUrl()}/feed/featured/${year}/${month}/${day}`;
 
   try {
-    const res = await fetch(url, {
-      headers: getDefaultHeaders("application/json"),
-      next: { revalidate: REVALIDATE_FEATURED_SECONDS },
-    });
+    const res = await fetch(url);
 
     if (!res.ok) {
       return { date: iso, tfa: null, mostRead: [], onThisDay: [] };

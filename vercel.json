@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/((?!robots\\.txt$).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:[Gg][Pp][Tt][Bb][Oo][Tt]|CCBot|Bytespider|ClaudeBot|PerplexityBot|Amazonbot|AhrefsBot|SemrushBot).*"
+        }
+      ],
+      "mitigate": { "action": "deny" }
+    }
+  ]
+}

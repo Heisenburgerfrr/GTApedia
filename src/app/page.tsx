@@ -1,90 +1,8 @@
-import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { cacheLife } from "next/cache";
-import { allGtaHubTitles, gtaHubCategories } from "@/data/gta-hub";
-import { getBatchSummaries, getFeatured, getSummary, type WikiSummary } from "@/lib/wiki";
 import { HeroSearch } from "@/components/HeroSearch";
 import { MotionSection } from "@/components/MotionSection";
-import { GtaSpotlight } from "@/components/GtaSpotlight";
-import {
-  GtaHubSection,
-  type HydratedHubCategory,
-} from "@/components/GtaHubSection";
-import { ExploreWikipediaSection } from "@/components/ExploreWikipediaSection";
-
-async function fetchSummarySafe(title: string): Promise<WikiSummary | null> {
-  const res = await getSummary(title);
-  return res.ok ? res.data : null;
-}
-
-async function getCachedHomepageData() {
-  "use cache";
-  cacheLife("hours");
-
-  const [spotlightSummary, featured, hubMap] = await Promise.all([
-    fetchSummarySafe("Grand Theft Auto VI"),
-    getFeatured(),
-    getBatchSummaries(allGtaHubTitles),
-  ]);
-
-  const hydratedCategories: HydratedHubCategory[] = gtaHubCategories.map(
-    (category) => ({
-      category,
-      items: category.entries.map((entry) => ({
-        title: entry.title,
-        subtitle: entry.subtitle,
-        summary: hubMap[entry.title] ?? null,
-      })),
-    })
-  );
-
-  return { spotlightSummary, featured, hydratedCategories };
-}
-
-async function HomepageFeed() {
-  const { spotlightSummary, featured, hydratedCategories } =
-    await getCachedHomepageData();
-  const spotlightPlaces = hydratedCategories
-    .find(({ category }) => category.id === "gta-6")
-    ?.items.filter(({ title }) => title === "Miami" || title === "Everglades") ?? [];
-
-  return (
-    <>
-      <MotionSection delay={0.06}>
-        <GtaSpotlight summary={spotlightSummary} relatedArticles={spotlightPlaces} />
-      </MotionSection>
-
-      <MotionSection delay={0.14}>
-        <GtaHubSection categories={hydratedCategories} />
-      </MotionSection>
-
-      <MotionSection delay={0.2}>
-        <ExploreWikipediaSection featured={featured} />
-      </MotionSection>
-    </>
-  );
-}
-
-function HomepageFeedSkeleton() {
-  return (
-    <div className="editorial-section homepage-editorial space-y-6 py-12 sm:py-16" aria-hidden="true">
-      <div className="h-8 w-56 max-w-full rounded bg-vice-navy-elevated motion-safe:animate-pulse" />
-      <div className="editorial-card h-72 rounded-2xl motion-safe:animate-pulse" />
-      <div className="spotlight-related grid swipe-track gap-4 md:grid-cols-2 md:gap-6">
-        {Array.from({ length: 2 }).map((_, i) => (
-          <div
-            key={i}
-            className="editorial-card overflow-hidden rounded-2xl motion-safe:animate-pulse"
-          >
-            <div className="aspect-video bg-vice-navy-elevated" />
-            <div className="editorial-article-copy" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+import { HomepageFeed } from "@/components/HomepageFeed";
 
 export default function HomePage() {
   return (
@@ -99,7 +17,7 @@ export default function HomePage() {
         >
           <div className="home-hero-art absolute inset-y-0 right-0 w-full md:w-3/4">
             <Image
-              src="/brand/hero-bg-4k.jpg"
+              src="/brand/hero-bg.webp"
               alt=""
               fill
               fetchPriority="high"
@@ -139,9 +57,7 @@ export default function HomePage() {
       </section>
 
       {/* 2. GTA 6 Spotlight, 3. GTA Hub, 4. Explore all of Wikipedia */}
-      <Suspense fallback={<HomepageFeedSkeleton />}>
-        <HomepageFeed />
-      </Suspense>
+      <HomepageFeed />
     </>
   );
 }

@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    // Brand files are pre-encoded, and Wikipedia already serves its own thumbnails.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
@@ -16,6 +18,12 @@ const nextConfig: NextConfig = {
         hostname: "thumb.wikimedia.org",
       },
     ],
+  },
+  async headers() {
+    return [{
+      source: "/brand/:asset*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400" }],
+    }];
   },
   turbopack: {
     rules: {

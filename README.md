@@ -10,7 +10,7 @@ A GTA 6-inspired Wikipedia reader built with Next.js (App Router), TypeScript, T
 
 - **GTA & Rockstar Hub**: Homepage spotlight on *Grand Theft Auto VI* plus 52 curated GTA, character, city, and studio articles fetched live in batched Wikipedia API requests.
 - **Full Wikipedia Reader (`/wiki/[title]`)**:
-  - Server-side HTML cleaning with `cheerio` (strips edit links, navboxes, hatnotes, and conflicting inline styles).
+  - Browser-side HTML cleaning with `cheerio` (strips edit links, navboxes, hatnotes, and conflicting inline styles).
   - Sticky **Mini-Map** table of contents with scroll-spy highlighting.
   - **Quick Stats** infobox dossier card.
   - Collapsible mission-banner sections (main sections open, `References` / `External links` collapsed by default, plus **Expand All / Collapse All**).
@@ -76,6 +76,13 @@ pnpm lint     # Run ESLint
 2. Import the repository in [Vercel](https://vercel.com/new).
 3. Vercel automatically detects Next.js and `pnpm` via `pnpm-lock.yaml`.
 4. Click **Deploy**.
+
+### Keeping Vercel Hobby usage low
+
+- The homepage and curated article shells are built without timed ISR. Visitors’ browsers fetch the homepage feed, article text, search results, suggestions, and random picks directly from Wikipedia. Vercel can still resolve a lightweight shell and its metadata for article URLs outside the curated list. The old `/api/search` and `/api/suggest` routes are retired.
+- `vercel.json` denies user agents listed in `robots.txt` at Vercel’s edge after deployment. `robots.txt` itself remains available, and the rule leaves Googlebot and Bingbot alone. Check Vercel Firewall activity after deployment for denied matches.
+- In **Cloudflare → AI Crawl Control → Crawlers**, set **GPTBot** to **Block** to discard the observed crawler traffic before it reaches Vercel on the proxied hostname. In **Security → WAF → Rate limiting rules**, use the available Free rule if high-rate traffic continues. Start with `starts_with(http.request.uri.path, "/wiki/") and not cf.client.bot`, counted per IP, and verify the effect in Security Events before tightening it. Avoid blanket HTML caching because Next.js also serves React Server Component payloads at page URLs.
+- In **Vercel → Usage**, select the same time window as Cloudflare and filter to GTApedia. Check the Fast Origin Transfer, ISR Reads/Writes, and Fluid Active CPU trends after rollout. Usage already accrued remains in the current usage period.
 
 ---
 

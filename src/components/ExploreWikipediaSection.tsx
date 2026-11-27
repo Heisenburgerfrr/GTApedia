@@ -4,7 +4,7 @@ import { ArticleTileThumbnail } from "@/components/ArticleTileThumbnail";
 import { getWikiHref, type WikiFeaturedFeed } from "@/lib/wiki";
 
 interface ExploreWikipediaSectionProps {
-  featured: WikiFeaturedFeed;
+  featured: WikiFeaturedFeed | null;
 }
 
 function previewText(text: string, maxWords: number) {
@@ -14,11 +14,9 @@ function previewText(text: string, maxWords: number) {
 
 /** Presents three quick ways to discover articles beyond the GTA Hub. */
 export function ExploreWikipediaSection({ featured }: ExploreWikipediaSectionProps) {
-  const panelCount = Number(Boolean(featured.tfa)) + Number(featured.mostRead.length > 0) + Number(featured.onThisDay.length > 0);
-  if (panelCount === 0) {
-    return null;
-  }
-
+  const panelCount = featured
+    ? Number(Boolean(featured.tfa)) + Number(featured.mostRead.length > 0) + Number(featured.onThisDay.length > 0)
+    : 0;
   return (
     <section aria-labelledby="explore-wiki-heading" className="border-t border-vice-lavender/10 py-12 sm:py-16">
       <div className="editorial-section homepage-editorial">
@@ -31,13 +29,26 @@ export function ExploreWikipediaSection({ featured }: ExploreWikipediaSectionPro
           </a>
         </div>
 
-        <div
-          className={`wiki-discovery-grid swipe-track grid auto-cols-[min(82%,23rem)] grid-flow-col gap-3.5 overflow-x-auto overscroll-x-contain scroll-px-1 snap-x snap-proximity p-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vice-pink md:auto-cols-auto md:grid-flow-row md:gap-5 md:overflow-visible md:snap-none md:p-0 [&>*]:snap-start ${
-            panelCount > 1 ? "md:grid-cols-2" : "md:grid-cols-1"
+        {!featured && (
+          <div role="status" className="editorial-card rounded-2xl border border-vice-lavender/12 p-5 text-vice-lavender-muted sm:p-6">
+            Loading Wikipedia highlights…
+          </div>
+        )}
+        {featured && panelCount === 0 && (
+          <div className="editorial-card rounded-2xl border border-vice-lavender/12 p-5 sm:p-6">
+            <p className="text-vice-lavender-muted">The discovery feed is unavailable right now. You can still search Wikipedia or open a random article.</p>
+            <Link href="/search" className="mt-2 inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-vice-pink underline underline-offset-4 hover:text-vice-lavender focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vice-pink">
+              Search Wikipedia
+            </Link>
+          </div>
+        )}
+        {featured && panelCount > 0 && <div
+          className={`wiki-discovery-grid grid ${
+            panelCount > 1 ? "swipe-track auto-cols-[min(82%,23rem)] grid-flow-col gap-3.5 overflow-x-auto overscroll-x-contain scroll-px-1 snap-x snap-proximity p-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vice-pink md:auto-cols-auto md:grid-cols-2 md:grid-flow-row md:gap-5 md:overflow-visible md:snap-none md:p-0 [&>*]:snap-start" : "grid-cols-1"
           }`}
           role="region"
           aria-labelledby="explore-wiki-heading"
-          tabIndex={0}
+          tabIndex={panelCount > 1 ? 0 : undefined}
         >
           {featured.tfa && (
             <Link
@@ -115,7 +126,7 @@ export function ExploreWikipediaSection({ featured }: ExploreWikipediaSectionPro
               </ul>
             </section>
           )}
-        </div>
+        </div>}
       </div>
     </section>
   );
