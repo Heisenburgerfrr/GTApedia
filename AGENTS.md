@@ -8,148 +8,59 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
----
+# GTApedia agent guide
 
-# GTApedia — AI Agent Guide
+GTApedia is a database-free English Wikipedia reader with a Vice City and Leonida visual theme. The homepage highlights GTA and Rockstar topics. Search, Random, and the article reader cover English Wikipedia.
 
-This document is the canonical reference for any AI coding agent working on **GTApedia**. Read this before modifying any file.
+## Development
 
----
+- Use pnpm and the version pinned in `package.json`. Keep `pnpm-lock.yaml` as the package manager lockfile.
+- Keep TypeScript strict and avoid `any`. Put focused UI components in `src/components/` and document exported functions and components with concise docstrings.
+- Read the relevant bundled Next.js guide before editing framework code. The project uses Next.js 16 App Router, Turbopack, Cache Components, and partial prefetching.
+- Run the following commands after non-trivial application changes.
 
-## 1. Project Overview
-
-**GTApedia** is a live, database-free Wikipedia reader styled with a **GTA 6 / Vice City & Leonida** aesthetic.
-
-- **Scope**: Any English Wikipedia article can be searched, opened, and read live via Wikipedia's REST v1 and Action APIs. The homepage prioritizes Grand Theft Auto, Rockstar Games, and GTA 6 content, while giving full access to all of Wikipedia.
-- **Core Priority**: Reading comfort and visual polish win over theme gimmicks whenever they conflict (article prose must maintain >= 4.5:1 contrast, comfortable line-height, and clean typography).
-- **Audio/Widget Rule**: Do **not** build a radio or audio feature unless explicitly requested. Keep extra bottom padding in `src/components/Footer.tsx` (`pb-20 sm:pb-14`) to leave room for a future fixed bottom-right widget.
-
----
-
-## 2. Package Manager, Commands & Code Standards
-
-- **Package Manager**: Always use `pnpm`. Never use `npm` or `yarn`, and never create `package-lock.json` or `yarn.lock`.
-- **TypeScript**: Strict mode (`strict: true`). Never use `any`.
-- **Component Structure**: Keep components small, focused, and in separate files under `src/components/`.
-- **Comments & Docstrings**: Add concise docstrings to exported functions/components; preserve existing comments unless directly changing that behavior.
-
-### Standard Verification Pipeline
-Run these after every non-trivial change and before reporting completion:
 ```powershell
 pnpm exec next typegen
 pnpm exec tsc --noEmit
 pnpm lint
 pnpm build
 ```
-*(Note: On Windows PowerShell, chain commands with `; if ($LASTEXITCODE -eq 0) { ... }` instead of `&&` if using PowerShell 5.1.)*
 
----
+## Architecture and hosting
 
-## 3. Next.js 16 & Critical Gotchas in This Repo
+- Keep live Wikipedia work in the browser. `HomepageFeed.tsx` adds summaries and the discovery feed to the prerendered homepage. It batches title lookups and briefly reuses in-flight or completed requests when the visitor returns.
+- `src/app/wiki/[title]/page.tsx` builds lightweight page layouts and derives metadata from the title. `generateStaticParams` prerenders the supported curated slugs and skips titles containing colons for Windows build compatibility. Other titles resolve at request time. `ClientArticleReader.tsx` fetches summaries and article HTML directly, cleans article HTML in the browser, and retains a bounded set of recently loaded articles in memory.
+- `SearchResultsClient.tsx`, `SearchAutocomplete.tsx`, and `RandomPicker.tsx` use Wikipedia's Action API directly with `origin=*`. The former search and suggestion proxy routes have been retired. Preserve this split when changing the data flow and keep timed ISR off the homepage and curated article layouts.
+- `src/lib/wiki.ts` contains shared Wikipedia types, title and URL helpers, and the batched summary and featured feed requests used on the homepage. The reader uses `src/lib/wiki-cleaner.ts` to rewrite links, normalize images, collect credits, and split content into the lead, infobox, sections, and table of contents. Preserve inline citation links and wrap wide tables without nesting scroll wrappers.
+- Keep dynamic route data inside the appropriate Suspense boundary. The article route resolves `params` in its inner server component. The search results use `useSearchParams()` under Suspense, and the pathname-dependent navigation is wrapped separately in `Header.tsx`.
+- Defer timestamps and randomness used by client UI until effects or event handlers when they would make prerendering nondeterministic. Keep initial render stable and avoid synchronous state resets inside effects.
+- `next.config.ts` serves pre-encoded brand images and Wikimedia thumbnails directly. Keep the image optimizer disabled and preserve the brand asset cache headers unless the image strategy changes.
+- `vercel.json` contains the Vercel edge crawler deny rule. Keep its user-agent list aligned with `src/app/robots.ts` and keep `/robots.txt` reachable. `src/app/sitemap.ts` lists the homepage, About, and curated article URLs. Cloudflare settings live outside this repository.
 
-This project runs **Next.js 16** with `cacheComponents: true` and `partialPrefetching: true` in `next.config.ts`. Keep these rules in mind:
+## Routes and configuration
 
-1. **`<Suspense>` for Dynamic Data**:
-   - Accessing `params`, `searchParams`, `connection()`, `cookies()`, `headers()`, or `new Date()` outside `<Suspense>` will fail `pnpm build` prerendering.
-   - Always pass `params` or `searchParams` into an inner async Server Component wrapped in `<Suspense fallback={...}>` (see `src/app/wiki/[title]/page.tsx` and `src/app/search/page.tsx`).
-   - In `src/app/page.tsx`, `await connection()` is called inside `HomepageFeed` (inside `<Suspense>`) before `getFeatured()` (which uses `new Date()`).
-2. **Client Hooks & `usePathname()`**:
-   - Avoid `usePathname()` or `useSearchParams()` in global layout components (like `Header.tsx`) outside `<Suspense>`, or `next build` will fail prerendering on other routes. Use `window.location` inside event handlers if needed.
-3. **`Math.random()` in Client Components**:
-   - Never call `Math.random()` during initial render (`useState(() => Math.random())`) in prerendered Client Components; defer randomness to `useEffect` or event handlers.
-4. **Sticky Positioning (`overflow-x: clip`)**:
-   - `src/app/globals.css` uses `overflow-x: clip` (NOT `hidden`) on `body` so `position: sticky` on the article Mini-Map TOC works properly. Never change `body` back to `overflow-x: hidden`.
-5. **Smooth Scroll Warning**:
-   - `<html>` in `src/app/layout.tsx` includes `data-scroll-behavior="smooth"` to satisfy Next.js 16 route-transition scroll behavior.
-6. **Wikimedia Image Rate Limits (`429`)**:
-   - `next.config.ts` allows `upload.wikimedia.org` and `thumb.wikimedia.org` in `images.remotePatterns`.
-   - Always pass `unoptimized` on Wikimedia `<Image>` components so Next.js's `/_next/image` proxy does not burst-request Wikimedia and trigger HTTP `429` errors.
-7. **>2MB Wikipedia HTML Cache Limit**:
-   - Next.js's data cache throws if a fetched response exceeds 2MB (`2,097,152` bytes), which happens on huge articles like `World_War_II`.
-   - `getArticleHtml` in `src/lib/wiki.ts` catches `2MB` cache errors and automatically retries with `cache: "no-store"`. Preserve this fallback.
-8. **ESLint `react-hooks/set-state-in-effect`**:
-   - React 19 ESLint rules forbid synchronous `setState` inside `useEffect` bodies. Reset derived state in event handlers (`onChange`) rather than `useEffect`.
+| Path | Responsibility |
+| --- | --- |
+| `src/config/site.ts` | Site name, URL, tagline, contact, Wikipedia language, navigation, and attribution |
+| `src/data/gta-hub.ts` | Curated titles and homepage categories |
+| `src/app/layout.tsx` and `src/app/template.tsx` | Global navigation, footer, fonts, metadata, analytics, and route transitions |
+| `src/app/page.tsx` and `HomepageFeed.tsx` | Homepage hero, GTA VI Spotlight, GTA Hub, and Wikipedia discovery |
+| `src/app/wiki/[title]/` | Article route and loading state |
+| `ArticleReaderView.tsx`, `ArticleBody.tsx`, and `ArticleToc.tsx` | Reader layout, text rendering, section controls, and contents navigation |
+| `src/app/search/` and `src/app/random/` | Search results and the five-second random draw |
+| `src/app/about/` | Project information, attribution, and contact |
+| `src/app/not-found.tsx` and `src/app/error.tsx` | Site-level recovery screens |
+| `public/brand/` | Active wordmark `wordmark.webp`, artwork `hero-bg.webp`, badge `vi-badge.webp`, and `social-preview.jpg` |
+| `docs/screenshots/` | Desktop and phone screenshots embedded in the README |
 
----
+An article lives at `/wiki/[title]`. Keep the navigation focused on Home, GTA Hub, Random, and About. The root `/wiki` path uses the site 404.
 
-## 4. Architecture & File Map
+## Design and interaction
 
-### Configuration & Data
-- `src/config/site.ts`: **Single source of truth** for site name (`GTApedia`), URL (`https://gtapedia.us.ci`), tagline (`"Every article. Los Santos style."`), contact email (`contact@gtapedia.us.ci`), `wikiLang` (`"en"`), disclaimer, CC BY-SA 4.0 attribution, `userAgent`, and `navLinks`. Changing site branding/email/language must only require editing this file.
-- `src/data/gta-hub.ts`: 52 verified GTA & Rockstar Wikipedia titles grouped into 5 categories (`GTA 6 Spotlight`, `Games`, `Characters & Voice Cast`, `Cities & Inspirations`, `Studio & Culture`).
-- `src/data/loading-tips.ts`: 15 original GTApedia tips shown on loading screens.
-
-### Wikipedia API & Cleaning (`src/lib/`)
-- `src/lib/wiki.ts`:
-  - `getSummary(title)`: REST v1 summary (`revalidate: 86400`, React `cache()`). Normalizes `_` to spaces in titles.
-  - `getBatchSummaries(titles)`: Action API batch query (50 titles/request, `pilicense: "any"` so fair-use game covers & portraits are included).
-  - `getArticleHtml(title)`: REST v1 Parsoid HTML (`revalidate: 86400` with `>2MB` `no-store` fallback, React `cache()`). Resolves canonical title from `<link rel="canonical">`.
-  - `searchWiki(query, limit, offset)`: Action API full-text search (`no-store`).
-  - `prefixSearch(query, limit)`: Action API prefix search with thumbnails & descriptions (`no-store`).
-  - `getRandomSummary()`: REST random summary (`no-store`).
-  - `getFeatured(date)`: REST featured feed (`revalidate: 3600`) with safe empty fallback and re-indexed Most Read ranks (`1..N`).
-  - `getWikiHref(title)`: Builds `/wiki/<encoded_title>`.
-- `src/lib/wiki-cleaner.ts`:
-  - Uses `cheerio` to strip scripts, styles, `.mw-editsection`, `sup.reference`, `.navbox`, `.ambox`, `.metadata`, `.noprint`, `.navbar` (`v • t • e`), and empty sections.
-  - Rewrites internal links to `/wiki/[title]`, external links to `target="_blank" rel="noopener noreferrer"`, and collects `File:` image credits.
-  - Extracts the first `.infobox` into `infoboxHtml` (with `loading="eager"` images).
-  - Wraps top-level tables in `.wiki-table-wrap` (avoiding nested-table double wrapping).
-  - Splits content into `leadHtml` + collapsible `sections[]` (main sections `defaultOpen: true`; `References`, `Notes`, `External links`, `Further reading`, `See also`, etc. `defaultOpen: false`).
-
-### Routes (`src/app/`)
-- `src/app/layout.tsx`: Root layout, fonts (`Oswald`, `Inter`, `SignPainter`), `metadataBase`, Open Graph & Twitter metadata, `Header`, `Footer`, skip-to-content link.
-- `src/app/template.tsx`: Quick `0.18s` fade transition respecting `prefers-reduced-motion`.
-- `src/app/page.tsx`: Homepage (Hero + GTA 6 Spotlight + GTA Hub + Explore All of Wikipedia).
-- `src/app/wiki/[title]/page.tsx`: Full Wikipedia article reader (2-column layout: sticky `260px` Mini-Map TOC + cream reading card with right-floated Quick Stats infobox, disambiguation/redirect/missing-page handling, CC BY-SA 4.0 attribution footer, `generateMetadata`).
-- `src/app/wiki/[title]/loading.tsx`: GTA loading screen during article transitions.
-- `src/app/search/page.tsx`: Full search results page with `SearchResultsClient` (**Load More**, empty state, error state).
-- `src/app/random/page.tsx`: Renders `RandomPicker` (5-second Vice City Intel Roulette).
-- `src/app/about/page.tsx`: Project info, disclaimer, attribution, and contact email.
-- `src/app/not-found.tsx`: 5-star wanted-level 404 page with **"Back to the city"** CTA.
-- `src/app/api/suggest/route.ts` & `src/app/api/search/route.ts`: Server endpoints for search & suggestions.
-- `src/app/robots.ts` & `src/app/sitemap.ts`: SEO `robots.txt` and `sitemap.xml` covering all 52 GTA Hub pages.
-
-### Brand Assets & Fonts
-- `public/brand/`:
-  - `logo.png`: Main white-outlined GTApedia wordmark (rendered by `src/components/Logo.tsx`).
-  - `logo-mono.png`: Monochrome 3D white/black wordmark.
-  - `vi-badge.png`: `VI` sunset palm badge (used beside GTA 6 Spotlight).
-  - `hero-banner.png`: Vice City waterfront banner (used for OG/Twitter share image and `/random` backdrop).
-- `src/app/favicon.ico`: Custom GTApedia favicon.
-- `src/fonts/`: Local GTA font files (`signpainter.ttf` active via `next/font/local`, plus `pricedown.otf`, `chalet-comprime.ttf`, `chalet-london.otf` stored if needed).
-
----
-
-## 5. Design System & Styling (`src/app/globals.css`)
-
-All colors, shadows, and font tokens live in `src/app/globals.css` (`:root` + `@theme inline`). **Never hardcode hex colors inside components.**
-
-- **GTA VI Sunset Palette**:
-  - Deep Violet: `#3B146B` (`--color-deep-violet`)
-  - Purple: `#7B208F` (`--color-purple`)
-  - Magenta: `#C9349B` (`--color-magenta`)
-  - Coral Pink: `#F35A78` (`--color-pink`)
-  - Coral: `#F87572` (`--color-coral`)
-  - Orange: `#FF9B55` (`--color-orange`)
-  - Warm Yellow: `#FFB456` (`--color-yellow`)
-  - Dark Base: `#18072E` (`--color-navy`)
-  - Cream Reading Surface: `#FFF4E0` (`--color-cream`) with `#18072E` ink (`--color-ink`)
-- **Typography**:
-  - `font-display`: `Oswald` (`500`, `600`, `700`) for headings and mission banners.
-  - `font-sans` / `font-menu`: `Inter` for menus, UI controls, and comfortable long-form reading (`17px–18px`).
-  - `font-script`: `SignPainter` (`signpainter.ttf`) for Vice City / Leonida eyebrow labels.
-
----
-
-## 6. Key UX Behaviors to Preserve
-
-1. **Client-side SPA Navigation in Articles**:
-   - `ArticleBody.tsx` and `WikiLinkWrapper.tsx` intercept clicks on internal `/wiki/...` links via `router.push(href)` so navigating between articles does not trigger full browser reloads.
-   - Scroll-to-top happens on mount in `ArticleBody.tsx` (only when `!window.location.hash`), NOT before `router.push`, so the previous page never jumps before the next article loads.
-2. **Collapsible Sections & Float Wrapping**:
-   - `<h2>` mission banners in `ArticleBody.tsx` use `overflow-hidden` so they wrap cleanly beside the right-floated Quick Stats infobox instead of being pushed below it.
-   - Clicking a Mini-Map TOC link automatically expands the target collapsed section and scrolls to it.
-3. **Random Roulette (`/random`)**:
-   - Links to `/random` use native `<a href="/random">` to bypass Next.js Client Router Cache so every click starts a fresh 5-second countdown and fetches 5 random titles (`rnlimit=5`, `maxage=0`, `smaxage=0`, unique `cb`).
-4. **Search Autocomplete (`SearchAutocomplete.tsx`)**:
-   - Queries Wikipedia's Action API directly via CORS (`origin=*`) with `120ms` debounce and an in-memory `Map` cache, supports `ArrowUp` / `ArrowDown` / `Enter` / `Escape`, and clears `query` when selecting a suggestion.
+- Define design tokens in `src/app/globals.css` and reuse the existing navy, lavender, sunset pink, and cream surfaces. Use Oswald for display headings, Inter for controls and reading, and SignPainter for the script accents. Keep article prose at a minimum 4.5:1 contrast with comfortable line spacing.
+- Keep the desktop GTA Hub at two rows by default with an animated **Show all** control. Small screens use swipe tracks with hidden scrollbars. Constrain card artwork to its frame and use the title treatment for cards without an image.
+- Keep `overflow-x: clip` on the body so the sticky article mini-map works. Preserve `data-scroll-behavior="smooth"` on `<html>`.
+- Keep in-article links on the Next.js router for ordinary clicks and preserve modified clicks. Scroll to the top after the reader mounts when there is no fragment. A contents link should reveal a collapsed section before scrolling to its target. Keep Quick Stats beside the lead on desktop and below the first paragraph on phones.
+- Keep autocomplete keyboard controls and clear the input when the user submits a search or selects a suggestion. Keep results pagination functional and the typed query represented in the search URL.
+- Use native links into `/random` so each visit starts a fresh draw. The picker replaces the route when it opens the chosen article so Back does not restart the draw.
+- Preserve reduced-motion behavior, visible keyboard focus, and the skip-to-content link. Keep the footer spacing at `pb-20 sm:pb-14` for a future widget. Add radio or audio features only when requested.
