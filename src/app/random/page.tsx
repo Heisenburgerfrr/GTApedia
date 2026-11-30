@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { RandomPicker } from "@/components/RandomPicker";
+import { siteConfig } from "@/config/site";
+import { socialMetadata } from "@/lib/social-metadata";
+
+const description = "Let a five-second draw pick your next read from English Wikipedia.";
 
 export const metadata: Metadata = {
   title: "Random Article",
-  description: "Picking a random Wikipedia article in Vice City style.",
+  description,
+  ...socialMetadata(`Random Article | ${siteConfig.name}`, description, "/random"),
   robots: {
     index: false,
     follow: true,

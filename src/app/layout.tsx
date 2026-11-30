@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Oswald } from "next/font/google";
 import localFont from "next/font/local";
 import { siteConfig } from "@/config/site";
+import { socialMetadata } from "@/lib/social-metadata";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Analytics } from "@vercel/analytics/next";
@@ -52,28 +53,7 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
-    images: [
-      {
-        url: "/brand/social-preview.jpg",
-        width: 1200,
-        height: 404,
-        alt: `${siteConfig.name} — ${siteConfig.tagline}`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
-    images: ["/brand/social-preview.jpg"],
-  },
+  ...socialMetadata(`${siteConfig.name} — ${siteConfig.tagline}`, siteConfig.description, "/"),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

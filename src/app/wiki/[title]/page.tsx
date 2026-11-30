@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { allGtaHubTitles } from "@/data/gta-hub";
 import { getWikiHref } from "@/lib/wiki";
+import { socialMetadata } from "@/lib/social-metadata";
 import { ArticleSkeleton } from "@/components/ArticleSkeleton";
 import { ClientArticleReader } from "@/components/ClientArticleReader";
 
@@ -33,27 +34,17 @@ export async function generateMetadata({
   const { title: rawTitle } = await params;
   const decodedTitle = decodeParamTitle(rawTitle);
 
-  const description = `Read ${decodedTitle} on ${siteConfig.name} — ${siteConfig.tagline}`;
+  const description = decodedTitle === "Grand Theft Auto VI"
+    ? "Explore GTA VI’s setting, characters, gameplay, and development in GTApedia’s Wikipedia reader."
+    : `Read the English Wikipedia article on ${decodedTitle} on ${siteConfig.name}.`;
   const isCurated = HUB_SLUGS.has(rawTitle);
+  const path = getWikiHref(decodedTitle);
   return {
     title: decodedTitle,
     description,
     robots: { index: isCurated, follow: true },
-    alternates: isCurated ? { canonical: getWikiHref(decodedTitle) } : undefined,
-    openGraph: {
-      type: "article",
-      siteName: siteConfig.name,
-      url: `${siteConfig.url}${getWikiHref(decodedTitle)}`,
-      title: `${decodedTitle} | ${siteConfig.name}`,
-      description,
-      images: [{ url: "/brand/social-preview.jpg", alt: siteConfig.name }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${decodedTitle} | ${siteConfig.name}`,
-      description,
-      images: ["/brand/social-preview.jpg"],
-    },
+    alternates: isCurated ? { canonical: path } : undefined,
+    ...socialMetadata(`${decodedTitle} | ${siteConfig.name}`, description, path, "article"),
   };
 }
 

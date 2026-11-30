@@ -50,7 +50,7 @@ pnpm build
 | `src/app/search/` and `src/app/random/` | Search results and the five-second random draw |
 | `src/app/about/` | Project information, attribution, and contact |
 | `src/app/not-found.tsx` and `src/app/error.tsx` | Site-level recovery screens |
-| `public/brand/` | Active wordmark `wordmark.webp`, artwork `hero-bg.webp`, badge `vi-badge.webp`, and `social-preview.jpg` |
+| `public/brand/` | Active wordmark `wordmark.webp`, artwork `hero-bg.webp`, badge `vi-badge.webp`, and social preview `share-homepage.jpg` |
 | `docs/screenshots/` | Desktop and phone screenshots embedded in the README |
 
 An article lives at `/wiki/[title]`. Keep the navigation focused on Home, GTA Hub, Random, and About. The root `/wiki` path uses the site 404.

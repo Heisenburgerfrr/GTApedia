@@ -8,7 +8,7 @@ export const siteConfig = {
   url: "https://gtapedia.us.ci",
   tagline: "Every article. Vice City style.",
   description:
-    "A GTA 6-inspired Wikipedia reader. Search and read any Wikipedia article live in Vice City & Leonida style.",
+    "Explore the world of GTA VI or search all of English Wikipedia in a Vice City–inspired reader.",
   keywords: [
     "GTApedia",
     "GTA 6 Wikipedia",

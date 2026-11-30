@@ -3,10 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { AboutContactForm } from "@/components/AboutContactForm";
 import { siteConfig } from "@/config/site";
+import { socialMetadata } from "@/lib/social-metadata";
+
+const description = "Meet GTApedia, an independent Vice City–inspired reader for English Wikipedia.";
 
 export const metadata: Metadata = {
   title: "About",
-  description: `About ${siteConfig.name} — ${siteConfig.tagline}`,
+  description,
+  ...socialMetadata(`About ${siteConfig.name}`, description, "/about"),
   alternates: {
     canonical: "/about",
   },

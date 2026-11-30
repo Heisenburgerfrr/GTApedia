@@ -1,13 +1,17 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { socialMetadata } from "@/lib/social-metadata";
 import { SearchAutocomplete } from "@/components/SearchAutocomplete";
 import { SearchResultsClient } from "@/components/SearchResultsClient";
 import { SearchResultsSkeleton } from "@/components/SearchResultsSkeleton";
 
+const description = "Find articles across English Wikipedia, from GTA VI to any topic you’re curious about.";
+
 export const metadata: Metadata = {
   title: "Search Wikipedia",
-  description: `Search all of Wikipedia on ${siteConfig.name}.`,
+  description,
+  ...socialMetadata(`Search Wikipedia | ${siteConfig.name}`, description, "/search"),
   robots: {
     index: false,
     follow: true,
